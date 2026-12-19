@@ -31,7 +31,7 @@ Click the image below to watch the demo on YouTube.
 - [op-sqlite](https://github.com/OP-Engineering/op-sqlite) with SQLCipher for encrypted local storage
 - [NativeWind](https://www.nativewind.dev/) for styling
 - [lottie-react-native](https://github.com/lottie-react-native/lottie-react-native) for onboarding and key-screen animations
-- [Bun](https://bun.sh/) as the package manager / runtime
+- [pnpm](https://pnpm.io/) 12.30.1 as the package manager
 
 Currently developed **Android-first**; iOS support is a future target.
 
