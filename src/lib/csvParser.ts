@@ -167,24 +167,42 @@ function parseOfxBlock(block: string): OfxTransaction {
  * Returns null if the format is unrecognised.
  */
 export function ofxDateToEpochMs(ofxDate: string): number | null {
-  const cleaned = ofxDate.replace(/[^0-9]/g, "");
-  if (cleaned.length < 8) return null;
+  const match =
+    /^(\d{4})-?(\d{2})-?(\d{2})(?:[T ]?\d{2}:?\d{2}:?\d{2}(?:\.\d+)?(?:\[[^\]]+\])?)?$/.exec(
+      ofxDate.trim(),
+    );
+  if (!match) return null;
 
-  const year = parseInt(cleaned.slice(0, 4), 10);
-  const month = parseInt(cleaned.slice(4, 6), 10) - 1; // 0-based
-  const day = parseInt(cleaned.slice(6, 8), 10);
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1; // 0-based
+  const day = Number(match[3]);
 
   const date = new Date(year, month, day);
-  if (isNaN(date.getTime())) return null;
+  if (
+    isNaN(date.getTime()) ||
+    date.getFullYear() !== year ||
+    date.getMonth() !== month ||
+    date.getDate() !== day
+  ) {
+    return null;
+  }
   return date.getTime();
 }
 
 /**
  * Parses an OFX amount string (e.g. "-18.40") to integer cents.
- * Returns 0 if the string is not a valid number.
+ * Returns null if the string is not a valid number.
  */
-export function ofxAmountToCents(amount: string): number {
-  const val = parseFloat(amount.replace(/[^0-9.-]/g, ""));
-  if (isNaN(val)) return 0;
-  return Math.round(val * 100);
+export function ofxAmountToCents(amount: string): number | null {
+  const cleaned = amount.trim().replace(/^(?:PHP|₱|\$)\s*/i, "");
+  const match = /^([+-]?)(?:(\d+)|(\d{1,3}(?:,\d{3})+))(?:\.(\d{1,2}))?$/.exec(
+    cleaned,
+  );
+  if (!match) return null;
+
+  const whole = (match[2] ?? match[3]!).replace(/,/g, "");
+  const fraction = match[4] ?? "";
+  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+  if (!Number.isSafeInteger(cents)) return null;
+  return match[1] === "-" ? -cents : cents;
 }

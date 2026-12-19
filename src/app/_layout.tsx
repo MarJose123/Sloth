@@ -14,6 +14,7 @@ import { useEffect, useCallback, useState } from "react";
 import { Redirect, Stack, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
+import * as ScreenCapture from "expo-screen-capture";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { View } from "react-native";
 import { Toaster } from "sonner-native";
@@ -57,6 +58,34 @@ export default function RootLayout() {
   // route, so the gate lives here at the root. Once the user unlocks, the
   // session flag keeps the gate open for the rest of this JS session.
   const [authGate, setAuthGate] = useState<LockGateState>("checking");
+  const [captureReady, setCaptureReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const applyCapturePreference = async () => {
+      try {
+        const screenshotsEnabled = await storage.getScreenshotsEnabled();
+        if (screenshotsEnabled) {
+          await ScreenCapture.allowScreenCaptureAsync();
+        } else {
+          await ScreenCapture.preventScreenCaptureAsync();
+        }
+        if (!cancelled) setCaptureReady(true);
+      } catch {
+        try {
+          await ScreenCapture.preventScreenCaptureAsync();
+          if (!cancelled) setCaptureReady(true);
+        } catch {
+          // Keep the app hidden if the secure capture policy cannot be applied.
+        }
+      }
+    };
+
+    void applyCapturePreference();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -84,16 +113,16 @@ export default function RootLayout() {
   });
 
   const onLayoutRootView = useCallback(async () => {
-    if (fontsLoaded && authGate !== "checking") {
+    if (fontsLoaded && authGate !== "checking" && captureReady) {
       await SplashScreen.hideAsync();
     }
-  }, [fontsLoaded, authGate]);
+  }, [fontsLoaded, authGate, captureReady]);
 
   useEffect(() => {
     onLayoutRootView();
   }, [onLayoutRootView]);
 
-  if (!fontsLoaded || authGate === "checking") return null;
+  if (!fontsLoaded || authGate === "checking" || !captureReady) return null;
 
   return (
     <ThemeProvider>

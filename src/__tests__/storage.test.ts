@@ -52,4 +52,17 @@ describe("storage.hasUnlockMethod", () => {
     await storage.setBiometricEnabled(false);
     expect(await storage.hasUnlockMethod()).toBe(false);
   });
+
+  it("persists retry state and clears it when the PIN is replaced", async () => {
+    const retryState = { failedAttempts: 4, retryAfter: 123456 };
+    await storage.setPinRetryState(retryState);
+    await expect(storage.getPinRetryState()).resolves.toEqual(retryState);
+
+    await storage.setPinHash("new verifier");
+
+    await expect(storage.getPinRetryState()).resolves.toEqual({
+      failedAttempts: 0,
+      retryAfter: 0,
+    });
+  });
 });

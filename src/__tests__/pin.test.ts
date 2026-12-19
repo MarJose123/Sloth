@@ -16,7 +16,12 @@
  * hashPin uses expo-crypto (mocked in setup.ts).
  */
 
-import { hashPin, isValidPinFormat } from "@/lib/pin";
+import {
+  getPinRetryDelayMs,
+  hashPin,
+  isValidPinFormat,
+  verifyPin,
+} from "@/lib/pin";
 
 // ─── isValidPinFormat ──────────────────────────────────────────────────────
 
@@ -41,14 +46,29 @@ describe("isValidPinFormat", () => {
 // ─── hashPin ───────────────────────────────────────────────────────────────
 
 describe("hashPin", () => {
-  it("returns a SHA-256 hash with app salt prefix", async () => {
+  it("returns a salted PBKDF2 verifier and verifies it", async () => {
     const hash = await hashPin("123456");
-    expect(hash).toBe("hashed:sloth-pin-salt:123456");
+    expect(hash).toMatch(/^pbkdf2-sha256\$600000\$[\da-f]{32}\$[\da-f]{64}$/);
+    await expect(verifyPin("123456", hash)).resolves.toEqual({
+      verified: true,
+    });
+    await expect(verifyPin("654321", hash)).resolves.toEqual({
+      verified: false,
+    });
   });
 
-  it("produces different hashes for different PINs", async () => {
-    const hash1 = await hashPin("111111");
-    const hash2 = await hashPin("222222");
-    expect(hash1).not.toBe(hash2);
+  it("upgrades a matching legacy verifier after successful verification", async () => {
+    const result = await verifyPin("123456", "hashed:sloth-pin-salt:123456");
+    expect(result.verified).toBe(true);
+    expect(result.upgradedHash).toMatch(/^pbkdf2-sha256\$/);
+  });
+});
+
+describe("getPinRetryDelayMs", () => {
+  it("increases delays exponentially and caps them", () => {
+    expect(getPinRetryDelayMs(0)).toBe(0);
+    expect(getPinRetryDelayMs(1)).toBe(1000);
+    expect(getPinRetryDelayMs(3)).toBe(4000);
+    expect(getPinRetryDelayMs(100)).toBe(15 * 60 * 1000);
   });
 });

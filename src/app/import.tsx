@@ -14,7 +14,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import * as DocumentPicker from "expo-document-picker";
-import * as FileSystem from "expo-file-system";
+import { File } from "expo-file-system";
 import { Lucide } from "@react-native-vector-icons/lucide";
 import {
   ArrowRightIcon,
@@ -23,15 +23,11 @@ import {
 import { useColors } from "@/theme/ThemeContext";
 import { onAccountSelected } from "@/lib/selectionBus";
 import { useToast } from "@/hooks/useToast";
-import {
-  parseCsv,
-  parseOfx,
-  ofxAmountToCents,
-  ofxDateToEpochMs,
-} from "@/lib/csvParser";
+import { parseCsv, parseOfx } from "@/lib/csvParser";
 import { useAccountsData } from "@/hooks/useAccountsData";
-import { insertTransaction } from "@/lib/db/repositories/transactions";
+import { insertTransactionsAtomically } from "@/lib/db/repositories/transactions";
 import { listAllCategories } from "@/lib/db/repositories/categories";
+import { prepareImportTransactions, type ImportField } from "@/lib/importData";
 
 // ─── types ────────────────────────────────────────────────────────────────────
 
@@ -46,14 +42,16 @@ interface ParsedFile {
 
 // ─── column mapping helpers ───────────────────────────────────────────────────
 
-type FieldOption = "Date" | "Merchant" | "Amount" | "Category" | "Note" | "—";
+const MAX_IMPORT_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_IMPORT_ROWS = 10_000;
 
-const DEFAULT_MAPPING: Record<string, FieldOption> = {
+const DEFAULT_MAPPING: Record<string, ImportField> = {
   "Trans. Date": "Date",
   Date: "Date",
   Description: "Merchant",
   Merchant: "Merchant",
   Amount: "Amount",
+  Category: "Category",
 };
 
 // ─── screen ───────────────────────────────────────────────────────────────────
@@ -74,7 +72,7 @@ export default function ImportScreen() {
     null,
   );
   const [columnMapping, setColumnMapping] =
-    useState<Record<string, FieldOption>>(DEFAULT_MAPPING);
+    useState<Record<string, ImportField>>(DEFAULT_MAPPING);
   const [isImporting, setIsImporting] = useState(false);
 
   // ── Picker sheet subscriptions ──
@@ -103,11 +101,19 @@ export default function ImportScreen() {
       if (result.canceled) return;
 
       const file = result.assets[0];
-      const content = await FileSystem.readAsStringAsync(file.uri);
+      const selectedFile = new File(file.uri);
+      const fileSize = file.size ?? selectedFile.size;
+      if (fileSize > MAX_IMPORT_SIZE_BYTES) {
+        throw new Error("Choose a file smaller than 5 MB.");
+      }
+      const content = await selectedFile.text();
       const fileName = file.name.toLowerCase();
 
       if (fileName.endsWith(".csv")) {
         const { headers, rows } = parseCsv(content);
+        if (rows.length > MAX_IMPORT_ROWS) {
+          throw new Error("Imports are limited to 10,000 rows.");
+        }
         setParsedFile({
           name: file.name,
           rowCount: rows.length,
@@ -131,11 +137,15 @@ export default function ImportScreen() {
         setColumnMapping(newMapping);
       } else if (fileName.endsWith(".ofx") || fileName.endsWith(".qfx")) {
         const transactions = parseOfx(content);
+        if (transactions.length > MAX_IMPORT_ROWS) {
+          throw new Error("Imports are limited to 10,000 rows.");
+        }
         const rows = transactions.map((t) => ({
           Date: t.datePosted,
           Merchant: t.name,
           Amount: t.amount,
           Memo: t.memo,
+          Type: t.type,
         }));
 
         setParsedFile({
@@ -159,7 +169,10 @@ export default function ImportScreen() {
       }
     } catch (err) {
       toast.error("Error picking file", {
-        description: "Could not read the selected file.",
+        description:
+          err instanceof Error
+            ? err.message
+            : "Could not read the selected file.",
       });
       console.error(err);
     }
@@ -167,66 +180,34 @@ export default function ImportScreen() {
 
   const handleImport = async () => {
     if (!parsedFile || !selectedAccountId) return;
+    const selectedAccount =
+      accountsState.status === "ready"
+        ? accountsState.accounts.find(
+            (account) => account.id === selectedAccountId,
+          )
+        : undefined;
+    if (!selectedAccount) {
+      toast.error("Account unavailable", {
+        description: "Select an account before importing.",
+      });
+      return;
+    }
 
     setIsImporting(true);
     try {
-      // Find a default expense category for imported transactions
       const allCategories = await listAllCategories();
-      const defaultCategoryId =
-        allCategories.find((c) => c.kind === "expense")?.id ?? "";
-      if (!defaultCategoryId) {
-        toast.error("No expense category", {
-          description: "Create an expense category before importing.",
-        });
-        return;
-      }
-      let importedCount = 0;
-      for (const row of parsedFile.rawRows) {
-        let dateValue = Date.now();
-        let merchant = "Imported Transaction";
-        let amountCents = 0;
-        let note = "";
-
-        if (parsedFile.type === "csv") {
-          for (const [col, field] of Object.entries(columnMapping)) {
-            const val = row[col];
-            if (!val) continue;
-
-            if (field === "Date") {
-              const d = Date.parse(val);
-              if (!isNaN(d)) dateValue = d;
-            } else if (field === "Merchant") {
-              merchant = val;
-            } else if (field === "Amount") {
-              const num = parseFloat(val.replace(/[$,]/g, ""));
-              if (!isNaN(num)) amountCents = Math.round(num * 100);
-            } else if (field === "Note") {
-              note = val;
-            }
-          }
-        } else {
-          // OFX is pre-mapped
-          const d = ofxDateToEpochMs(row["Date"]);
-          if (d) dateValue = d;
-          merchant = row["Merchant"];
-          amountCents = ofxAmountToCents(row["Amount"]);
-          note = row["Memo"];
-        }
-
-        await insertTransaction({
-          accountId: selectedAccountId,
-          categoryId: defaultCategoryId,
-          merchant,
-          amountCents,
-          occurredAt: dateValue,
-          note: note || undefined,
-          source: "import",
-        });
-        importedCount++;
-      }
+      const transactions = prepareImportTransactions({
+        accountId: selectedAccountId,
+        rows: parsedFile.rawRows,
+        fileType: parsedFile.type,
+        columnMapping,
+        categories: allCategories,
+        accountType: selectedAccount.type,
+      });
+      const imported = await insertTransactionsAtomically(transactions);
 
       toast.success("Import complete", {
-        description: `Successfully imported ${importedCount} transactions.`,
+        description: `Successfully imported ${imported.length} transactions.`,
       });
       router.back();
     } catch (err) {
@@ -407,7 +388,7 @@ export default function ImportScreen() {
                       <ArrowRightIcon size={14} color={colors.brass} />
                       <Pressable
                         onPress={() => {
-                          const options: FieldOption[] = [
+                          const options: ImportField[] = [
                             "Date",
                             "Merchant",
                             "Amount",

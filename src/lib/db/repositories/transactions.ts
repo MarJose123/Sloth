@@ -10,6 +10,7 @@
  */
 
 import * as ExpoCrypto from "expo-crypto";
+import type { DB } from "@op-engineering/op-sqlite";
 import { getDb } from "../client";
 import type {
   AccountAmountSlice,
@@ -187,6 +188,29 @@ export async function insertTransaction(
   input: InsertTransactionInput,
 ): Promise<string> {
   const db = await getDb();
+  return insertTransactionWithExecutor(db, input);
+}
+
+/** Inserts a group of transactions atomically, rolling back all rows on error. */
+export async function insertTransactionsAtomically(
+  inputs: readonly InsertTransactionInput[],
+): Promise<string[]> {
+  const db = await getDb();
+  const ids: string[] = [];
+
+  await db.transaction(async (tx) => {
+    for (const input of inputs) {
+      ids.push(await insertTransactionWithExecutor(tx, input));
+    }
+  });
+
+  return ids;
+}
+
+async function insertTransactionWithExecutor(
+  executor: Pick<DB, "execute">,
+  input: InsertTransactionInput,
+): Promise<string> {
   const id = ExpoCrypto.randomUUID();
   const now = Date.now();
   const source = input.source ?? "manual";
@@ -197,8 +221,12 @@ export async function insertTransaction(
   //  - "loan-payment" categories only apply to loan accounts (they reduce the
   //    loan balance; the positive sign is applied by the caller).
   const [{ rows: accountRows }, { rows: categoryRows }] = await Promise.all([
-    db.execute("SELECT type FROM accounts WHERE id = ?;", [input.accountId]),
-    db.execute("SELECT kind FROM categories WHERE id = ?;", [input.categoryId]),
+    executor.execute("SELECT type FROM accounts WHERE id = ?;", [
+      input.accountId,
+    ]),
+    executor.execute("SELECT kind FROM categories WHERE id = ?;", [
+      input.categoryId,
+    ]),
   ]);
   const accountType = (accountRows as unknown as { type: AccountType }[])[0]
     ?.type;
@@ -216,7 +244,7 @@ export async function insertTransaction(
     throw new Error("Use a loan-payment category to reduce a loan balance");
   }
 
-  await db.execute(
+  await executor.execute(
     `INSERT INTO transactions
        (id, account_id, category_id, merchant, amount_cents, occurred_at, note, source, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,

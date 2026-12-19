@@ -188,6 +188,82 @@ const MIGRATIONS: readonly Migration[] = [
       `ALTER TABLE categories_new RENAME TO categories;`,
     ],
   },
+  {
+    version: 9,
+    apply: async (tx) => {
+      const { rows } = await tx.execute(
+        `SELECT t.id, t.amount_cents, a.type AS account_type
+           FROM transactions t
+           JOIN accounts a ON a.id = t.account_id
+          WHERE NOT EXISTS (
+            SELECT 1 FROM categories c WHERE c.id = t.category_id
+          );`,
+      );
+      const missingCategories = rows as unknown as {
+        id: string;
+        amount_cents: number;
+        account_type: string;
+      }[];
+      if (missingCategories.length === 0) return;
+
+      const { rows: existingCategories } = await tx.execute(
+        "SELECT id, kind FROM categories WHERE archived_at IS NULL AND kind IN ('expense', 'income', 'loan-payment');",
+      );
+      const categoryIds = new Map<
+        "expense" | "income" | "loan-payment",
+        string
+      >(
+        (
+          existingCategories as unknown as {
+            id: string;
+            kind: "expense" | "income" | "loan-payment";
+          }[]
+        ).map(({ id, kind }) => [kind, id] as const),
+      );
+      const recoveredCategories = {
+        expense: {
+          id: "00000000-0000-4000-8000-000000000009",
+          name: "Recovered expense",
+          icon: "🧾",
+        },
+        income: {
+          id: "00000000-0000-4000-8000-00000000000a",
+          name: "Recovered income",
+          icon: "💰",
+        },
+        "loan-payment": {
+          id: "00000000-0000-4000-8000-00000000000b",
+          name: "Recovered loan payment",
+          icon: "🏦",
+        },
+      } as const;
+
+      for (const transaction of missingCategories) {
+        const kind =
+          transaction.amount_cents < 0
+            ? "expense"
+            : transaction.account_type === "loan"
+              ? "loan-payment"
+              : "income";
+        let categoryId = categoryIds.get(kind);
+        if (!categoryId) {
+          const fallback = recoveredCategories[kind];
+          categoryId = fallback.id;
+          await tx.execute(
+            `INSERT OR IGNORE INTO categories
+               (id, name, icon, color_hex, kind, created_at)
+             VALUES (?, ?, ?, '#C87B54', ?, ?);`,
+            [categoryId, fallback.name, fallback.icon, kind, Date.now()],
+          );
+          categoryIds.set(kind, categoryId);
+        }
+        await tx.execute(
+          "UPDATE transactions SET category_id = ? WHERE id = ?;",
+          [categoryId, transaction.id],
+        );
+      }
+    },
+  },
 ];
 
 export async function runMigrations(db: DB): Promise<void> {

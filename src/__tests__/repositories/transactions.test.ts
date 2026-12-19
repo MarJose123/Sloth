@@ -21,6 +21,7 @@ import {
   getExpenseByAccount,
   getIncomeByAccount,
   insertTransaction,
+  insertTransactionsAtomically,
   listRecentTransactions,
   listAllTransactions,
 } from "@/lib/db/repositories/transactions";
@@ -175,6 +176,49 @@ describe("insertTransaction", () => {
 
     expect(id).toBeTruthy();
     expect(insertCall().params).toContain(5000);
+  });
+});
+
+describe("insertTransactionsAtomically", () => {
+  it("runs all inserts in one database transaction", async () => {
+    const statements: string[] = [];
+    const txExecute = jest.fn(async (sql: string) => {
+      statements.push(sql);
+      if (sql.includes("SELECT type FROM accounts")) {
+        return { rows: [{ type: "wallet" }] };
+      }
+      if (sql.includes("SELECT kind FROM categories")) {
+        return { rows: [{ kind: "expense" }] };
+      }
+      return { rows: [] };
+    });
+    mockDbInstance.transaction.mockImplementationOnce(
+      async (cb: (tx: { execute: typeof txExecute }) => Promise<void>) => {
+        await cb({ execute: txExecute });
+      },
+    );
+
+    await insertTransactionsAtomically([
+      {
+        accountId: "acc-1",
+        categoryId: "cat-1",
+        merchant: "Coffee",
+        amountCents: -100,
+        occurredAt: 1700000000000,
+      },
+      {
+        accountId: "acc-1",
+        categoryId: "cat-1",
+        merchant: "Lunch",
+        amountCents: -200,
+        occurredAt: 1700000000000,
+      },
+    ]);
+
+    expect(mockDbInstance.transaction).toHaveBeenCalledTimes(1);
+    expect(
+      statements.filter((sql) => sql.includes("INSERT INTO transactions")),
+    ).toHaveLength(2);
   });
 });
 

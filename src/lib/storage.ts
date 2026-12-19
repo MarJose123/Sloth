@@ -24,6 +24,7 @@ const KEYS = {
   onboardingComplete: "sloth.onboarding_complete",
   biometricEnabled: "sloth.biometric_enabled",
   pinHash: "sloth.pin_hash",
+  pinRetryState: "sloth.pin_retry_state",
   themePreference: "sloth.theme_preference",
   screenshotsEnabled: "sloth.screenshots_enabled",
   amountsHidden: "sloth.amounts_hidden",
@@ -52,12 +53,49 @@ export const storage = {
 
   async setPinHash(hash: string): Promise<void> {
     await SecureStore.setItemAsync(KEYS.pinHash, hash);
+    await SecureStore.deleteItemAsync(KEYS.pinRetryState);
   },
   async getPinHash(): Promise<string | null> {
     return SecureStore.getItemAsync(KEYS.pinHash);
   },
   async removePinHash(): Promise<void> {
     await SecureStore.deleteItemAsync(KEYS.pinHash);
+    await SecureStore.deleteItemAsync(KEYS.pinRetryState);
+  },
+  async getPinRetryState(): Promise<{
+    failedAttempts: number;
+    retryAfter: number;
+  }> {
+    const value = await SecureStore.getItemAsync(KEYS.pinRetryState);
+    if (!value) return { failedAttempts: 0, retryAfter: 0 };
+    try {
+      const state = JSON.parse(value) as {
+        failedAttempts?: unknown;
+        retryAfter?: unknown;
+      };
+      return {
+        failedAttempts:
+          Number.isSafeInteger(state.failedAttempts) &&
+          Number(state.failedAttempts) > 0
+            ? Number(state.failedAttempts)
+            : 0,
+        retryAfter:
+          Number.isFinite(state.retryAfter) && Number(state.retryAfter) > 0
+            ? Number(state.retryAfter)
+            : 0,
+      };
+    } catch {
+      return { failedAttempts: 0, retryAfter: 0 };
+    }
+  },
+  async setPinRetryState(state: {
+    failedAttempts: number;
+    retryAfter: number;
+  }): Promise<void> {
+    await SecureStore.setItemAsync(KEYS.pinRetryState, JSON.stringify(state));
+  },
+  async clearPinRetryState(): Promise<void> {
+    await SecureStore.deleteItemAsync(KEYS.pinRetryState);
   },
 
   // ── unlock method ───────────────────────────────────────────────────────────
@@ -93,9 +131,8 @@ export const storage = {
 
   /**
    * Defaults to false (screenshots blocked) — the secure default.
-   * Applying this at the native layer (FLAG_SECURE on Android) requires a
-   * config plugin or native module; the setting is stored here and read by
-   * that layer when it exists.
+   * RootLayout applies this preference through expo-screen-capture before
+   * rendering sensitive screens.
    */
   async getScreenshotsEnabled(): Promise<boolean> {
     return (await SecureStore.getItemAsync(KEYS.screenshotsEnabled)) === "true";

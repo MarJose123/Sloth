@@ -11,10 +11,12 @@
 
 import { useEffect, useState } from "react";
 import { Redirect } from "expo-router";
+import { Pressable, Text, View } from "react-native";
 import { SplashScreen as CustomSplash } from "@/screens/SplashScreen";
 import { storage } from "@/lib/storage";
 import { getDb } from "@/lib/db/client";
 import { isSessionUnlocked } from "@/lib/sessionLock";
+import { useColors } from "@/theme/ThemeContext";
 
 type BootState =
   | { status: "checking" }
@@ -25,6 +27,8 @@ type BootState =
 
 export default function Index() {
   const [boot, setBoot] = useState<BootState>({ status: "checking" });
+  const [retryToken, setRetryToken] = useState(0);
+  const colors = useColors();
 
   useEffect(() => {
     let cancelled = false;
@@ -62,13 +66,45 @@ export default function Index() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [retryToken]);
 
   if (boot.status === "checking") return <CustomSplash />;
   if (boot.status === "error") {
-    // Replace with a proper error screen before shipping — a DB open
-    // failure here is unrecoverable without user action (e.g. corrupt file).
-    return <CustomSplash />;
+    return (
+      <View
+        className="flex-1 items-center justify-center px-8 pt-safe"
+        style={{ backgroundColor: colors.surfaceBg }}
+      >
+        <Text
+          className="mb-3 text-center font-fraunces-medium text-[24px]"
+          style={{ color: colors.textPrimary }}
+        >
+          {"Sloth couldn't open your data"}
+        </Text>
+        <Text
+          className="mb-6 text-center text-[13px]"
+          style={{ color: colors.textSecondary }}
+        >
+          {boot.message}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            setBoot({ status: "checking" });
+            setRetryToken((token) => token + 1);
+          }}
+          className="rounded-2xl px-6 py-3 active:opacity-70"
+          style={{ backgroundColor: colors.brassButton }}
+        >
+          <Text
+            className="font-manrope-bold text-[14px]"
+            style={{ color: colors.buttonLabel }}
+          >
+            {"Try again"}
+          </Text>
+        </Pressable>
+      </View>
+    );
   }
   if (boot.status === "needs_onboarding")
     return <Redirect href="/onboarding/welcome" />;

@@ -19,7 +19,7 @@ import { SlothAppIcon } from "@/components/SlothAppIcon";
 import { BrassButton } from "@/components/ui/BrassButton";
 import { TextLink } from "@/components/ui/TextLink";
 import { GlowBackdrop } from "@/components/ui/GlowBackdrop";
-import { hashPin } from "@/lib/pin";
+import { getPinRetryDelayMs, hashPin, verifyPin } from "@/lib/pin";
 import { storage } from "@/lib/storage";
 import {
   clearPinRecovery,
@@ -60,6 +60,8 @@ export default function LockScreen() {
   const [shakeKey, setShakeKey] = useState(0);
   const [bioUsable, setBioUsable] = useState(false);
   const [hasPin, setHasPin] = useState(false);
+  const [pinFailedAttempts, setPinFailedAttempts] = useState(0);
+  const [pinRetryUntil, setPinRetryUntil] = useState(0);
 
   // ── resolve unlock method on focus ─────────────────────────────────────────
   // useFocusEffect (not useEffect) so returning from the backup-PIN recovery
@@ -78,17 +80,21 @@ export default function LockScreen() {
           return;
         }
 
-        const [availability, biometricsEnabled, pinHash] = await Promise.all([
-          checkBiometricAvailability(),
-          storage.getBiometricEnabled(),
-          storage.getPinHash(),
-        ]);
+        const [availability, biometricsEnabled, pinHash, retryState] =
+          await Promise.all([
+            checkBiometricAvailability(),
+            storage.getBiometricEnabled(),
+            storage.getPinHash(),
+            storage.getPinRetryState(),
+          ]);
         if (cancelled) return;
 
         const usable = availability.available && biometricsEnabled;
         const pinExists = pinHash !== null;
         setBioUsable(usable);
         setHasPin(pinExists);
+        setPinFailedAttempts(retryState.failedAttempts);
+        setPinRetryUntil(retryState.retryAfter);
 
         // No auto-prompt: land on the biometric screen so the user can
         // choose biometrics or PIN (when one exists) from the UI itself.
@@ -115,6 +121,15 @@ export default function LockScreen() {
   const handleDigit = useCallback(
     async (digit: string) => {
       if (pinInput.length >= PIN_LENGTH) return;
+      if (mode === "lock" && pinRetryUntil > Date.now()) {
+        const seconds = Math.ceil((pinRetryUntil - Date.now()) / 1000);
+        setView({
+          screen: "pin_verify",
+          error: `Too many attempts. Try again in ${seconds} seconds.`,
+        });
+        setPinInput("");
+        return;
+      }
       const next = pinInput + digit;
       setPinInput(next);
 
@@ -131,18 +146,32 @@ export default function LockScreen() {
 
       // lock mode — verify
       const storedHash = await storage.getPinHash();
-      const inputHash = await hashPin(next);
+      const result = storedHash
+        ? await verifyPin(next, storedHash)
+        : { verified: false };
 
-      if (inputHash === storedHash) {
+      if (result.verified) {
+        if (result.upgradedHash) await storage.setPinHash(result.upgradedHash);
+        await storage.clearPinRetryState();
         markSessionUnlocked();
         router.replace("/(app)/dashboard");
       } else {
+        const failedAttempts = pinFailedAttempts + 1;
+        const delay = getPinRetryDelayMs(failedAttempts);
+        const retryAfter = Date.now() + delay;
+        await storage.setPinRetryState({ failedAttempts, retryAfter });
+        setPinFailedAttempts(failedAttempts);
+        setPinRetryUntil(retryAfter);
+        setView({
+          screen: "pin_verify",
+          error: `Incorrect PIN. Try again in ${Math.ceil(delay / 1000)} seconds.`,
+        });
         // Shake animation trigger
         setShakeKey((k) => k + 1);
         setPinInput("");
       }
     },
-    [pinInput, mode],
+    [pinInput, mode, pinRetryUntil, pinFailedAttempts],
   );
 
   const handleBackspace = useCallback(() => {
@@ -157,6 +186,7 @@ export default function LockScreen() {
       hasPin ? "Use PIN instead" : "Cancel",
     );
     if (success) {
+      await storage.clearPinRetryState();
       markSessionUnlocked();
       router.replace("/(app)/dashboard");
     } else {
@@ -296,6 +326,16 @@ export default function LockScreen() {
 
           {/* PIN dots */}
           <PinDots length={PIN_LENGTH} filledCount={pinInput.length} />
+          {view.screen === "pin_verify" &&
+            view.error &&
+            pinInput.length === 0 && (
+              <Text
+                className="-mt-6 mb-5 text-center text-[12px]"
+                style={{ color: colors.rust }}
+              >
+                {view.error}
+              </Text>
+            )}
 
           {/* Spacer pushes keypad to bottom */}
           <View className="flex-1" />

@@ -21,6 +21,7 @@
 
 import { recognizeText } from "expo-mlkit-ocr";
 import type { OcrResult, OcrConfig } from "@/types";
+import { formatLocalDate, parseDateToEpochMs } from "@/lib/date";
 
 // ─── Receipt heuristics ───────────────────────────────────────────────────────
 
@@ -452,8 +453,13 @@ function extractDate(lines: string[], _rawText: string): string | null {
 
           // Final validation: ensure date is valid
           const d = new Date(year, month - 1, day);
-          if (!isNaN(d.getTime()) && d.getFullYear() === year) {
-            return d.toISOString().slice(0, 10);
+          if (
+            !isNaN(d.getTime()) &&
+            d.getFullYear() === year &&
+            d.getMonth() === month - 1 &&
+            d.getDate() === day
+          ) {
+            return formatLocalDate(d);
           }
         } else if (match.length >= 4) {
           // Handle Filipino month abbreviations and English month names
@@ -512,15 +518,24 @@ function extractDate(lines: string[], _rawText: string): string | null {
           const monNum = filMonths[monthOrName.toLowerCase()];
           if (monNum && monNum >= 1 && monNum <= 12) {
             const d = new Date(year, monNum - 1, dayOrMonth);
-            if (!isNaN(d.getTime()) && d.getFullYear() === year) {
-              return d.toISOString().slice(0, 10);
+            if (
+              !isNaN(d.getTime()) &&
+              d.getFullYear() === year &&
+              d.getMonth() === monNum - 1 &&
+              d.getDate() === dayOrMonth
+            ) {
+              return formatLocalDate(d);
             }
           }
 
           // Try English month names as fallback
           const d = new Date(`${monthOrName} ${dayOrMonth}, ${year}`);
-          if (!isNaN(d.getTime()) && d.getFullYear() === year) {
-            return d.toISOString().slice(0, 10);
+          if (
+            !isNaN(d.getTime()) &&
+            d.getFullYear() === year &&
+            d.getDate() === dayOrMonth
+          ) {
+            return formatLocalDate(d);
           }
         }
       } catch {
@@ -588,8 +603,9 @@ export function formatReceiptDate(dateStr: string | null): string {
   if (!dateStr) return "N/A";
 
   try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
+    const timestamp = parseDateToEpochMs(dateStr);
+    if (timestamp === null) return dateStr;
+    const d = new Date(timestamp);
 
     return d.toLocaleDateString("en-PH", {
       year: "numeric",
