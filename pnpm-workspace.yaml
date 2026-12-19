@@ -1,0 +1,4 @@
+nodeLinker: hoisted
+minimumReleaseAge: 5760
+overrides:
+  lightningcss: 1.30.1

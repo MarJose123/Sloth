@@ -15,8 +15,8 @@ SQLCipher. There is no cloud sync, no analytics endpoint, no third-party login.
 > extensions. No plain JavaScript files exist in `src/`. All React Native / Expo
 > UI is written with JSX syntax and strictly typed throughout.
 
-> **⚠️ Bun-only project:** This project uses **Bun** as its package manager and runtime.
-> Never use `npm`, `yarn`, or `pnpm`. See §1 for details.
+> **⚠️ pnpm-only project:** This project uses **pnpm 12.30.1** as its package manager.
+> Never use another package manager. See §1 for details.
 
 - **Repo:** `github.com/MarJose123/sloth`
 - **License:** GPLv3 — all derivative works must publish source changes.
@@ -44,9 +44,9 @@ SQLCipher. There is no cloud sync, no analytics endpoint, no third-party login.
 | Form validation | `react-hook-form` ^7.82.0 + `@hookform/resolvers` ^5.4.0 + `zod` ^4.4.3 | `useForm` + `Controller` + `useWatch` pattern; `zodResolver` |
 | Toast / notifications | `sonner-native` ^0.26.4 | Wrapped by `useToast()` hook in `src/hooks/useToast.tsx` |
 | Color utilities | `color` ^5.0.3 | Hex manipulation in badge and logo components |
-| Testing | Jest via `jest-expo` ~57.0.2 | Run with `bun run test` / `npx jest` — plain `bun test` uses Bun's native runner and is NOT supported (it fails resolving `better-sqlite3` from the op-sqlite mock). 210+ tests across 21 suites |
+| Testing | Jest via `jest-expo` ~57.0.2 | Run with `pnpm test` (the `test` script invokes Jest). 210+ tests across 21 suites |
 | Lint | ESLint flat config + Prettier | `eslint-config-expo` + `eslint-plugin-prettier` + `eslint-plugin-unused-imports` |
-| Package manager | Bun 1.3.14 (pinned in `eas.json`) | Use `bun install`, `bun add`, `bun remove` — **never `npm install`**. Lock file: `bun.lock`. `bun lint` runs `prettier --write . && expo lint`; `bun run test` runs `jest` (plain `bun test` is unsupported — see Testing row) |
+| Package manager | pnpm 12.30.1 (declared in `package.json`, pinned in `eas.json`) | Use `pnpm install`, `pnpm add`, `pnpm remove`. Lock file: `pnpm-lock.yaml`; workspace settings: `pnpm-workspace.yaml`. `pnpm lint` runs `prettier --write . && expo lint . --fix`; `pnpm test` runs `jest` |
 | Build | EAS CLI ≥ 20.5.1, `eas build --local` | GH Actions ubuntu-latest |
 | Java | JDK 17 (hard requirement for AGP + RN 0.86) | |
 | Android SDK | Compile/target 36, minSdk 31, buildTools 36.0.0 (via `expo-build-properties` in `app.json`) | |
@@ -736,25 +736,26 @@ element.
   },
   "build": {
     "base": {
-      "bun": "1.3.14",
-      "resourceClass": "medium"
+      "pnpm": "12.30.1",
+      "resourceClass": "medium",
+      "autoIncrement": true
     },
     "development": {
       "extends": "base",
-      "env": { "ENVIRONMENT": "development" },
+      "env": { "ENVIRONMENT": "development", "APP_VARIANT": "development" },
       "distribution": "internal",
       "developmentClient": true
     },
     "staging": {
       "extends": "base",
-      "env": { "ENVIRONMENT": "staging" },
+      "env": { "ENVIRONMENT": "preview", "APP_VARIANT": "preview" },
       "distribution": "internal",
       "android": { "buildType": "apk" }
     },
     "production": {
       "extends": "base",
       "autoIncrement": true,
-      "env": { "ENVIRONMENT": "production" },
+      "env": { "ENVIRONMENT": "production", "APP_VARIANT": "production" },
       "android": { "buildType": "apk" }
     }
   },
@@ -767,43 +768,46 @@ element.
 Key notes:
 - `assembleRelease` is **not** explicitly set — EAS picks the default for APK `buildType`.
 - Three profiles: `development` (dev client), `staging` (internal APK), `production` (release APK).
-- All extend a `base` profile with Bun 1.3.14 pinned.
+- All extend a `base` profile with pnpm 12.30.1 pinned.
 - Staging is equivalent to the older `gradleCommand: ":app:assembleRelease"` approach.
 
 ### 9.2 GitHub Actions (CI)
 
 Three workflow files exist in `.github/workflows/`:
 
-**Workflow:** `dev-build-android.yml` — Debug APK on push to main
+**Workflow:** `dev-build-android.yml` — Staging APK
 ```yaml
 triggers:
-  - push on main
+  - pull_request to main
   - workflow_dispatch
-  - (pull_request triggers a check-skip job, build runs only on push)
+  - build job condition also allows push to main, but push is not declared as a trigger
 
 Steps:
   1. Checkout repo (actions/checkout@v7)
-  2. Setup Bun (oven-sh/setup-bun@v2, bun-version: latest)
-  3. Bun cache (actions/cache@v6 on bun pm cache)
-  4. Install deps & global eas-cli (bun install; bun add --global eas-cli)
-  5. Build: eas build --platform android --profile staging --local
+  2. Setup pnpm (pnpm/action-setup@v4, version 12.30.1)
+  3. Cache pnpm store (actions/cache@v6, keyed by pnpm-lock.yaml)
+  4. Install deps (pnpm install --frozen-lockfile)
+  5. Build: pnpm dlx eas-cli build --platform android --profile staging --local
      --non-interactive --clear-cache --output=./app-dev.apk
   6. Upload APK artifact (actions/upload-artifact@v7, retention: 1 day)
 ```
+The build job condition allows `push` to `main` and manual dispatch, but `push` is
+not a declared workflow trigger; pull requests run the check-skip job without a build.
 
-**Workflow:** `release-build-android.yml` — Release APK on publish
+**Workflow:** `release-build-android.yml` — Release APK on a version-tag push
 ```yaml
 triggers:
-  - release: [published]
-  - workflow_dispatch (with version override)
+  - push of tags matching v*
+  - workflow_dispatch (optional version override)
 
 Steps:
   1. Checkout (fetch-depth: 0)
   2. Resolve version from tag or input
-  3. Update app.json version
-  4. Setup Bun + cache + install deps
-  5. Build: eas build --platform android --profile production --local
-  6. Upload APK as release asset (gh-release@v2) or workflow artifact
+  3. Update `app.config.ts` version and Android build number
+  4. Setup pnpm 12.30.1, cache the pnpm store by `pnpm-lock.yaml`, and run
+     `pnpm install --frozen-lockfile`
+  5. Build with `pnpm dlx eas-cli build --platform android --profile production --local`
+  6. Upload APK as a release asset and workflow artifact (30-day retention)
 ```
 
 **Workflow:** `update-changelog.yml` — Changelog generation
@@ -830,11 +834,11 @@ Steps:
 ### 9.3 Pre-commit Lint Gate (must all pass)
 
 ```bash
-bun lint
+pnpm lint
 ```
 
-This runs `prettier --write . && expo lint` (see `package.json` scripts). The test
-suite gate is `bun run test` / `npx jest` (plain `bun test` is unsupported — see §1).
+This runs `prettier --write . && expo lint . --fix` (see `package.json` scripts).
+The test suite gate is `pnpm test` (the `test` script runs Jest; see §1).
 
 ---
 
@@ -855,9 +859,9 @@ suite gate is `bun run test` / `npx jest` (plain `bun test` is unsupported — s
 | 11 | Never import from `src/db/` — database code lives under `src/lib/db/` |
 | 12 | Never create routes under `(tabs)` — the route group is `(app)` |
 | 13 | Font alias names in `global.css` (`--font-*`) MUST match the alias keys in `useAppFonts.ts` exactly |
-| 14 | **Never use `npm`, `yarn`, or `pnpm`** — only `bun` commands (`bun install`, `bun add`, `bun remove`, `bun lint`, etc.). The lock file is `bun.lock`, not `package-lock.json` |
+| 14 | **Use pnpm 12.30.1 only** — run `pnpm install`, `pnpm add`, `pnpm remove`, `pnpm lint`, etc.; never use another package manager. The active lock file is `pnpm-lock.yaml` and the workspace configuration is `pnpm-workspace.yaml` |
 | 15 | **Use `useColors()` + inline `style` for ALL colours** (text, labels, backgrounds, borders, icons on components — including theme-neutral tokens like `brass`/`sage`/`rust`/`ink`). Tailwind colour classes (`bg-surface-bg`, `text-text-primary`, `text-brass`, etc.) do NOT follow the runtime dark/light theme — they always render the `:root` (light) value. `className` is fine for non-colour layout only. See §8.6 for the full rule and the (rare) exceptions. |
-| 16 | **Never install or add a package directly via a tool command.** If a new package dependency is needed, ask the user to install it themselves (e.g. "please run `bun add <package>`"). The sandboxed environment may not have the correct permissions, and tool-driven installs can corrupt the lockfile or modify the project state unexpectedly. |
+| 16 | **Never install or add a package directly via a tool command.** If a new package dependency is needed, ask the user to install it themselves (e.g. "please run `pnpm add <package>`"). The sandboxed environment may not have the correct permissions, and tool-driven installs can corrupt the lockfile or modify the project state unexpectedly. |
 | 17 | **Never mutate or renumber a shipped migration.** Migrations are immutable once any install has run them — a rewritten entry silently skips (or re-runs) on existing devices, leaving schema drift (e.g. "no such column" / "CHECK constraint failed" on stale installs). Always append a new `version` to `src/lib/db/migrations.ts` (hard rule §5.2). |
 
 ---
@@ -867,7 +871,7 @@ suite gate is `bun run test` / `npx jest` (plain `bun test` is unsupported — s
 Each phase requires explicit approval before implementation begins.
 
 ### Phase 0 — Foundation ✅ Complete
-- [x] Expo SDK 57 project scaffold, Bun, Expo Router `src/app/`
+- [x] Expo SDK 57 project scaffold, pnpm 12.30.1, Expo Router `src/app/`
 - [x] NativeWind v5 + Tailwind CSS v4 `global.css` `@theme` tokens, PostCSS, Metro wrapper
 - [x] Font registration (10 variants in `useAppFonts.ts`)
 - [x] @op-engineering/op-sqlite + SQLCipher (`package.json` config only)
@@ -978,7 +982,8 @@ sloth/
 ├── eslint.config.js                ← flat config + Prettier plugin + unused-imports
 ├── nativewind-env.d.ts             ← generated NativeWind types
 ├── cliff.toml                      ← git-cliff changelog generator config
-├── bun.lock                        ← Bun lockfile
+├── pnpm-lock.yaml                  ← pnpm 12 lockfile
+├── pnpm-workspace.yaml             ← pnpm workspace configuration
 │
 ├── assets/
 │   ├── bank/                         ← 16 bundled bank logo PNGs (BDO, BPI, GCash, etc.)
@@ -987,8 +992,8 @@ sloth/
 ├── .github/
 │   ├── FUNDING.yml
 │   └── workflows/
-│       ├── dev-build-android.yml   ← CI: bun install + eas build --local APK (debug)
-│       ├── release-build-android.yml ← CI: release build on publish
+│       ├── dev-build-android.yml   ← CI: pnpm install + EAS local staging APK
+│       ├── release-build-android.yml ← CI: release build on version-tag push
 │       └── update-changelog.yml    ← CI: git-cliff changelog generation
 │
 └── src/
@@ -1165,7 +1170,7 @@ sloth/
    any phase or screen.
 4. **Full inline codeblocks:** all implementation code delivered as complete markdown
    codeblocks — no partial diffs, no `...` ellipsis, no `// TODO` stubs in deliverables.
-5. **Lint before finalising:** mentally apply `bun lint` to every output.
+5. **Lint before finalising:** mentally apply `pnpm lint` to every output.
    Fix root causes, never suppress.
 6. **No scope creep:** implement exactly what the mockup shows. Do not add features or
    screens not in the approved screen set without explicit instruction.

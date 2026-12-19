@@ -26,39 +26,37 @@ jobs:
       - name: 🏗 Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
         with:
-          bun-version: latest
+          version: 12.30.1
 
-      - name: 📦 Get bun cache directory path
-        id: bun-cache-dir-path
-        run: echo "dir=$(bun pm cache)" >> $GITHUB_OUTPUT
+      - name: 📦 Get pnpm store directory path
+        id: pnpm-store-dir-path
+        run: echo "dir=$(pnpm store path)" >> $GITHUB_OUTPUT
 
-      - name: 📦 Setup bun cache
+      - name: 📦 Setup pnpm store cache
         uses: actions/cache@v6
         with:
-          path: ${{ steps.bun-cache-dir-path.outputs.dir }}
-          key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
+          path: ${{ steps.pnpm-store-dir-path.outputs.dir }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
           restore-keys: |
-            ${{ runner.os }}-bun-
+            ${{ runner.os }}-pnpm-
 
-      - name: 📦 Install eas-cli dependencies
-        run: |
-          bun install
-          bun add --global eas-cli
+      - name: 📦 Install dependencies
+        run: pnpm install --frozen-lockfile
 
-      - name: 🔄 Verify EAS CLI installation
+      - name: 🔄 Verify EAS CLI version
         run: |
           echo "EAS CLI version:"
-          eas --version
+          pnpm dlx eas-cli --version
 
       - name: 📱 Build Development APK
         run: |
           # Build with increased memory limit
           export NODE_OPTIONS="--openssl-legacy-provider --max_old_space_size=4096"
 
-          eas build --platform android --profile staging --local --non-interactive --clear-cache --output=./app-dev.apk
+          pnpm dlx eas-cli build --platform android --profile staging --local --non-interactive --clear-cache --output=./app-dev.apk
         env:
           NODE_ENV: development
 
