@@ -30,11 +30,16 @@ jobs:
 
       - name: 🔖 Resolve version & build
         id: version
+        shell: bash
+        env:
+          RELEASE_EVENT_NAME: ${{ github.event_name }}
+          RELEASE_INPUT_VERSION: ${{ inputs.version }}
+          RELEASE_TAG_NAME: ${{ github.ref_name }}
         run: |
-          if [ -n "${{ inputs.version }}" ]; then
+          if [ -n "$RELEASE_INPUT_VERSION" ]; then
             # Manual dispatch with an explicit version input
-            VERSION="${{ inputs.version }}"
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="$RELEASE_INPUT_VERSION"
+          elif [ "$RELEASE_EVENT_NAME" = "workflow_dispatch" ]; then
             # Manual dispatch without a version: fall back to the version
             # configured in app.config.ts
             VERSION=$(node -e '
@@ -44,10 +49,15 @@ jobs:
             ')
           else
             # Tag push: derive the version from the tag name
-            TAG_REF="${{ github.ref_name }}"
+            TAG_REF="$RELEASE_TAG_NAME"
             VERSION="${TAG_REF#v}"
           fi
           VERSION="${VERSION#v}"
+
+          if [[ ! "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid release version; expected a semantic version." >&2
+            exit 1
+          fi
 
           # Strip pre-release/build suffixes for the version stored in
           # app.config.ts (e.g. "1.2.3-beta.1" -> "1.2.3")
@@ -79,9 +89,10 @@ jobs:
           echo "Build number: ${BUILD_NUMBER}"
 
       - name: 📝 Update app version & build
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD: ${{ steps.version.outputs.build }}
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          BUILD="${{ steps.version.outputs.build }}"
           node - "$VERSION" "$BUILD" <<'EOF'
           const fs = require("fs");
           const [version, build] = process.argv.slice(2);

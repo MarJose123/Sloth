@@ -133,9 +133,16 @@ describe("ofxDateToEpochMs", () => {
     expect(result).toBe(expected);
   });
 
+  it("accepts OFX timestamps with timezone suffixes", () => {
+    expect(ofxDateToEpochMs("20250115120000[-5:EST]")).toBe(
+      new Date(2025, 0, 15).getTime(),
+    );
+  });
+
   it("returns null for invalid format", () => {
     expect(ofxDateToEpochMs("")).toBeNull();
     expect(ofxDateToEpochMs("abc")).toBeNull();
+    expect(ofxDateToEpochMs("20250230")).toBeNull();
   });
 });
 
@@ -150,12 +157,14 @@ describe("ofxAmountToCents", () => {
     expect(ofxAmountToCents("-18.40")).toBe(-1840);
   });
 
-  it("strips non-numeric characters except decimal and minus", () => {
+  it("parses valid currency-prefixed values", () => {
     expect(ofxAmountToCents("$1,234.56")).toBe(123456);
   });
 
-  it("returns 0 for invalid input", () => {
-    expect(ofxAmountToCents("")).toBe(0);
-    expect(ofxAmountToCents("abc")).toBe(0);
+  it("returns null for invalid input", () => {
+    expect(ofxAmountToCents("")).toBeNull();
+    expect(ofxAmountToCents("abc")).toBeNull();
+    expect(ofxAmountToCents("12.00junk")).toBeNull();
+    expect(ofxAmountToCents("12,34.00")).toBeNull();
   });
 });

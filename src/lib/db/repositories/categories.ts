@@ -270,13 +270,32 @@ export async function updateCategory(
 ): Promise<void> {
   const db = await getDb();
 
-  await db.execute(
-    `UPDATE categories
-        SET name      = ?,
-            icon      = ?,
-            color_hex = ?,
-            kind      = ?
-      WHERE id = ? AND archived_at IS NULL;`,
-    [input.name.trim(), input.icon, input.colorHex, input.kind, id],
-  );
+  await db.transaction(async (tx) => {
+    const { rows } = await tx.execute(
+      "SELECT kind FROM categories WHERE id = ? AND archived_at IS NULL;",
+      [id],
+    );
+    const currentKind = (rows as unknown as { kind: CategoryKind }[])[0]?.kind;
+    if (currentKind && currentKind !== input.kind) {
+      const { rows: transactions } = await tx.execute(
+        "SELECT 1 FROM transactions WHERE category_id = ? LIMIT 1;",
+        [id],
+      );
+      if (transactions.length > 0) {
+        throw new Error(
+          "Cannot change the kind of a category with transactions",
+        );
+      }
+    }
+
+    await tx.execute(
+      `UPDATE categories
+          SET name      = ?,
+              icon      = ?,
+              color_hex = ?,
+              kind      = ?
+        WHERE id = ? AND archived_at IS NULL;`,
+      [input.name.trim(), input.icon, input.colorHex, input.kind, id],
+    );
+  });
 }

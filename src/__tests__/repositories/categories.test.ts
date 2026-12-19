@@ -132,7 +132,17 @@ describe("insertCategory", () => {
 
 describe("updateCategory", () => {
   it("executes UPDATE with correct params", async () => {
-    mockDbInstance.execute.mockResolvedValue({ rows: [] });
+    const calls: { sql: string; params?: unknown[] }[] = [];
+    mockDbInstance.transaction.mockImplementationOnce(
+      async (cb: (tx: { execute: jest.Mock }) => Promise<void>) => {
+        await cb({
+          execute: jest.fn(async (sql: string, params?: unknown[]) => {
+            calls.push({ sql, params });
+            return { rows: [] };
+          }),
+        });
+      },
+    );
 
     await updateCategory("cat-1", {
       name: "Groceries Updated",
@@ -141,15 +151,41 @@ describe("updateCategory", () => {
       kind: "expense",
     });
 
-    expect(mockDbInstance.execute).toHaveBeenCalledWith(
-      expect.stringContaining("UPDATE categories"),
-      expect.arrayContaining([
-        "Groceries Updated",
-        "🛒",
-        "#A96B42",
-        "expense",
-        "cat-1",
-      ]),
+    expect(calls).toContainEqual({
+      sql: expect.stringContaining("UPDATE categories"),
+      params: ["Groceries Updated", "🛒", "#A96B42", "expense", "cat-1"],
+    });
+  });
+
+  it("rejects changing the kind of a category with transaction history", async () => {
+    const statements: string[] = [];
+    mockDbInstance.transaction.mockImplementationOnce(
+      async (cb: (tx: { execute: jest.Mock }) => Promise<void>) => {
+        await cb({
+          execute: jest.fn(async (sql: string) => {
+            statements.push(sql);
+            if (sql.includes("SELECT kind FROM categories")) {
+              return { rows: [{ kind: "income" }] };
+            }
+            if (sql.includes("SELECT 1 FROM transactions")) {
+              return { rows: [{ id: "tx-1" }] };
+            }
+            return { rows: [] };
+          }),
+        });
+      },
+    );
+
+    await expect(
+      updateCategory("cat-1", {
+        name: "Groceries",
+        icon: "🛒",
+        colorHex: "#A96B42",
+        kind: "expense",
+      }),
+    ).rejects.toThrow(/transactions/i);
+    expect(statements.some((sql) => sql.includes("UPDATE categories"))).toBe(
+      false,
     );
   });
 });

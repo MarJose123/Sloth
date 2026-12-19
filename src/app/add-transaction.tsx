@@ -46,6 +46,7 @@ import {
 import { FormField } from "@/components/ui/FormField";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import Color from "color";
+import { parseDateToEpochMs } from "@/lib/date";
 
 // ─── types ────────────────────────────────────────────────────────────────
 
@@ -63,7 +64,12 @@ const transactionSchema = z.object({
     const num = parseFloat(clean);
     return !isNaN(num) && num > 0;
   }, "Enter a valid amount"),
-  date: z.string().min(1, "Enter a date"),
+  date: z
+    .string()
+    .refine(
+      (value) => parseDateToEpochMs(value) !== null,
+      "Enter a valid calendar date",
+    ),
   note: z.string().optional(),
   categoryId: z.string().min(1, "Select a category"),
 });
@@ -226,8 +232,13 @@ export default function AddTransactionScreen() {
         category?.kind === "income" || category?.kind === "loan-payment"
           ? magnitudeCents
           : -magnitudeCents;
-      const occurredAt = Date.parse(data.date);
-      const finalDate = isNaN(occurredAt) ? Date.now() : occurredAt;
+      const finalDate = parseDateToEpochMs(data.date);
+      if (finalDate === null) {
+        toast.warning("Date", {
+          description: "Enter a valid calendar date.",
+        });
+        return;
+      }
 
       // Friendlier pre-check before the repository guard rejects it.
       if (

@@ -23,23 +23,38 @@ let initPromise: Promise<DB> | null = null;
  */
 export async function getDb(): Promise<DB> {
   if (dbInstance) return dbInstance;
-  if (initPromise) return initPromise;
+  if (!initPromise) {
+    initPromise = (async () => {
+      let db: DB | null = null;
+      try {
+        const encryptionKey = await getOrCreateDbEncryptionKey();
 
-  initPromise = (async () => {
-    const encryptionKey = await getOrCreateDbEncryptionKey();
+        db = open({
+          name: "sloth.sqlite",
+          encryptionKey,
+        });
 
-    const db = open({
-      name: "sloth.sqlite",
-      encryptionKey,
-    });
+        await runMigrations(db);
 
-    await runMigrations(db);
+        dbInstance = db;
+        return db;
+      } catch (error) {
+        try {
+          db?.close();
+        } catch {
+          // Keep the initialization error as the reported failure.
+        }
+        throw error;
+      }
+    })();
+  }
 
-    dbInstance = db;
-    return db;
-  })();
-
-  return initPromise;
+  try {
+    return await initPromise;
+  } catch (error) {
+    initPromise = null;
+    throw error;
+  }
 }
 
 /** For an explicit "erase all data" settings action only. */

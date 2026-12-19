@@ -148,7 +148,7 @@ describe("migration v7 (accounts CHECK rebuild)", () => {
   });
 
   it("runs nothing when already at the latest user_version", async () => {
-    const executed = await runWithColumns(8, STALE_COLUMNS);
+    const executed = await runWithColumns(9, STALE_COLUMNS);
     expect(executed).toHaveLength(0);
   });
 });
@@ -166,5 +166,84 @@ describe("migration v8 (loan-payment category kind)", () => {
     expect(executed).toContain(
       "ALTER TABLE categories_new RENAME TO categories;",
     );
+  });
+});
+
+describe("migration v9 (orphan transaction categories)", () => {
+  it("adds a recovery category for legacy transactions with missing categories", async () => {
+    const executed: string[] = [];
+    mockDbInstance.execute.mockImplementation(async (sql: string) => {
+      if (sql === "PRAGMA user_version;") {
+        return { rows: [{ user_version: 8 }] };
+      }
+      return { rows: [] };
+    });
+    mockDbInstance.transaction.mockImplementationOnce(
+      async (cb: (tx: { execute: jest.Mock }) => Promise<void>) => {
+        const tx = {
+          execute: jest.fn(async (sql: string) => {
+            executed.push(sql);
+            if (sql.includes("SELECT t.id, t.amount_cents")) {
+              return {
+                rows: [
+                  { id: "tx-1", amount_cents: -100, account_type: "wallet" },
+                ],
+              };
+            }
+            return { rows: [] };
+          }),
+        };
+        await cb(tx);
+      },
+    );
+
+    await runMigrations(mockDbInstance as unknown as DB);
+
+    expect(
+      executed.some((sql) => sql.includes("INSERT OR IGNORE INTO categories")),
+    ).toBe(true);
+    expect(executed.some((sql) => sql.includes("UPDATE transactions"))).toBe(
+      true,
+    );
+  });
+
+  it("recovers orphan kinds from amount sign and account type", async () => {
+    const inserted: unknown[][] = [];
+    mockDbInstance.execute.mockImplementation(async (sql: string) => {
+      if (sql === "PRAGMA user_version;") {
+        return { rows: [{ user_version: 8 }] };
+      }
+      return { rows: [] };
+    });
+    mockDbInstance.transaction.mockImplementationOnce(
+      async (cb: (tx: { execute: jest.Mock }) => Promise<void>) => {
+        const tx = {
+          execute: jest.fn(async (sql: string, params?: unknown[]) => {
+            if (sql.includes("SELECT t.id, t.amount_cents")) {
+              return {
+                rows: [
+                  { id: "expense", amount_cents: -100, account_type: "wallet" },
+                  { id: "income", amount_cents: 100, account_type: "savings" },
+                  { id: "payment", amount_cents: 100, account_type: "loan" },
+                ],
+              };
+            }
+            if (sql.startsWith("INSERT OR IGNORE INTO categories")) {
+              inserted.push(params ?? []);
+            }
+            return { rows: [] };
+          }),
+        };
+        await cb(tx);
+      },
+    );
+
+    await runMigrations(mockDbInstance as unknown as DB);
+
+    expect(inserted.map((params) => params[3])).toEqual([
+      "expense",
+      "income",
+      "loan-payment",
+    ]);
   });
 });
