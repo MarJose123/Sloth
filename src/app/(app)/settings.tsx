@@ -248,12 +248,6 @@ export default function SettingsScreen() {
     router.replace("/lock");
   }, []);
 
-  const comingSoon = (feature: string) => {
-    toast.warning("Coming soon", {
-      description: `${feature} will be available in a future update.`,
-    });
-  };
-
   // ── render ───────────────────────────────────────────────────────────────────
 
   return (
@@ -417,8 +411,15 @@ export default function SettingsScreen() {
         <SettingsRow
           icon="download"
           title="Export data"
-          description="CSV or encrypted backup file"
-          onPress={() => comingSoon("Data export")}
+          description="Export filtered transaction history as CSV"
+          onPress={() => router.push("/export")}
+          right={<Chevron />}
+        />
+        <SettingsRow
+          icon="database"
+          title="Backup & restore"
+          description="Save or restore a passphrase-encrypted backup"
+          onPress={() => router.push("/backup")}
           right={<Chevron />}
         />
 

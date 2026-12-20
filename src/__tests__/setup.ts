@@ -18,7 +18,9 @@
 const mockDbInstance = {
   execute: jest.fn(),
   close: jest.fn(),
+  closeAsync: jest.fn(async () => undefined),
   delete: jest.fn(),
+  getDbPath: jest.fn(() => "/app/sloth.sqlite"),
   transaction: jest.fn(
     async (cb: (tx: { execute: jest.Mock }) => Promise<void>) => {
       // execute resolves a bare query result so migrations (statement or

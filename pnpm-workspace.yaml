@@ -1,5 +1,5 @@
 allowBuilds:
-  '@parcel/watcher': false
+  "@parcel/watcher": false
 nodeLinker: hoisted
 overrides:
   lightningcss: 1.30.1

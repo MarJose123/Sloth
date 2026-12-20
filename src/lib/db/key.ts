@@ -24,14 +24,35 @@ const DB_KEY_STORAGE_KEY = "sloth.db_encryption_key";
  * disabling biometrics, never requires re-encrypting the database.
  */
 export async function getOrCreateDbEncryptionKey(): Promise<string> {
-  const existing = await SecureStore.getItemAsync(DB_KEY_STORAGE_KEY);
+  const existing = await getDbEncryptionKey();
   if (existing) return existing;
 
   const key = await generateRandomHexKey(32); // 256-bit
+  await setDbEncryptionKey(key);
+  return key;
+}
+
+export async function getDbEncryptionKey(): Promise<string | null> {
+  return SecureStore.getItemAsync(DB_KEY_STORAGE_KEY);
+}
+
+export async function setDbEncryptionKey(key: string): Promise<void> {
+  if (!/^[\da-f]{64}$/i.test(key)) {
+    throw new Error("Invalid database encryption key");
+  }
   await SecureStore.setItemAsync(DB_KEY_STORAGE_KEY, key, {
     keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
   });
-  return key;
+}
+
+export async function restoreDbEncryptionKey(
+  key: string | null,
+): Promise<void> {
+  if (key === null) {
+    await SecureStore.deleteItemAsync(DB_KEY_STORAGE_KEY);
+    return;
+  }
+  await setDbEncryptionKey(key);
 }
 
 async function generateRandomHexKey(byteLength: number): Promise<string> {
