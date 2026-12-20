@@ -10,93 +10,124 @@
  */
 
 /* src/global.css */
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/preflight.css" layer(base);
-@import "tailwindcss/utilities.css";
-@import "nativewind/theme";
+@import "tailwindcss";
+@import "uniwind";
+@import "heroui-native/styles";
 
-/* ─────────────────────────────────────────────────────────────────
-   SLOTH THEME CSS VARIABLES
-   Light defaults in :root, dark overrides via @media.
-   When the user explicitly selects a theme, useColorScheme() +
-   VariableContextProvider inject the resolved values at runtime
-   (see ThemeContext.tsx), overriding the CSS cascade below.
-   ───────────────────────────────────────────────────────────────── */
-
-:root {
-  /* ── Light mode surfaces ────────────────────────────────────── */
-  --sloth-surface-bg: #f5f0e4;
-  --sloth-surface-card: #ebe6d8;
-  --sloth-surface-elevated: #e0dbcb;
-
-  /* ── Light mode text ────────────────────────────────────────── */
-  --sloth-text-primary: #1b1f1a;
-  --sloth-text-secondary: #6b6352;
-
-  /* ── Brand accents ──────────────────────────────────────────── */
-  --sloth-brass: #c87b54;
-  --sloth-brass-soft: #a96b42;
-  --sloth-brass-text: #8f5636;
-  --sloth-brass-button: #a3542e;
-  --sloth-button-label: #f3eee1;
-  --sloth-sage: #6b8d58;
-  --sloth-rust: #9c4a3d;
-
-  /* ── Category colors ────────────────────────────────────────── */
-  --sloth-dusty-blue: #6e8fb0;
-  --sloth-ochre: #c9a227;
-
-  /* ── Static tokens ──────────────────────────────────────────── */
-  --sloth-ink: #1b1f1a;
-  --sloth-parchment: #f3eee1;
-
-  /* ── Utility tokens ─────────────────────────────────────────── */
-  --sloth-hairline: rgba(27, 31, 26, 0.09);
-  --sloth-tab-bar: rgba(235, 230, 216, 0.95);
-}
-
-/* ── Dark mode overrides ───────────────────────────────────────── */
-@media (prefers-color-scheme: dark) {
+/* Sloth palette and HeroUI semantic colors share Uniwind's runtime themes. */
+@layer theme {
   :root {
-    /* ── Dark mode surfaces ───────────────────────────────────── */
-    --sloth-surface-bg: #1b1f1a;
-    --sloth-surface-card: #242920;
-    --sloth-surface-elevated: #2e3428;
+    @variant light {
+      --sloth-surface-bg: #f5f0e4;
+      --sloth-surface-card: #ebe6d8;
+      --sloth-surface-elevated: #e0dbcb;
+      --sloth-text-primary: #1b1f1a;
+      --sloth-text-secondary: #6b6352;
+      --sloth-brass: #c87b54;
+      --sloth-brass-soft: #a96b42;
+      --sloth-brass-text: #8f5636;
+      --sloth-brass-button: #a3542e;
+      --sloth-button-label: #f3eee1;
+      --sloth-sage: #6b8d58;
+      --sloth-rust: #9c4a3d;
+      --sloth-dusty-blue: #6e8fb0;
+      --sloth-ochre: #c9a227;
+      --sloth-ink: #1b1f1a;
+      --sloth-parchment: #f3eee1;
+      --sloth-hairline: rgba(27, 31, 26, 0.09);
+      --sloth-tab-bar: rgba(235, 230, 216, 0.95);
+      --background: var(--sloth-surface-bg);
+      --foreground: var(--sloth-text-primary);
+      --surface: var(--sloth-surface-card);
+      --surface-foreground: var(--sloth-text-primary);
+      --surface-secondary: var(--sloth-surface-elevated);
+      --surface-secondary-foreground: var(--sloth-text-primary);
+      --surface-tertiary: var(--sloth-surface-elevated);
+      --surface-tertiary-foreground: var(--sloth-text-primary);
+      --overlay: var(--sloth-surface-card);
+      --overlay-foreground: var(--sloth-text-primary);
+      --backdrop: rgba(8, 9, 13, 0.6);
+      --muted: var(--sloth-text-secondary);
+      --default: var(--sloth-surface-elevated);
+      --default-foreground: var(--sloth-text-primary);
+      --accent: var(--sloth-brass-button);
+      --accent-foreground: var(--sloth-button-label);
+      --segment: var(--sloth-surface-elevated);
+      --segment-foreground: var(--sloth-text-primary);
+      --field-background: var(--sloth-surface-elevated);
+      --field-foreground: var(--sloth-text-primary);
+      --field-placeholder: var(--sloth-text-secondary);
+      --field-border: var(--sloth-hairline);
+      --success: var(--sloth-sage);
+      --success-foreground: var(--sloth-ink);
+      --warning: var(--sloth-ochre);
+      --warning-foreground: var(--sloth-ink);
+      --danger: var(--sloth-rust);
+      --danger-foreground: var(--sloth-parchment);
+      --border: var(--sloth-hairline);
+      --separator: var(--sloth-hairline);
+      --focus: var(--sloth-brass);
+      --link: var(--sloth-brass-text);
+    }
 
-    /* ── Dark mode text ───────────────────────────────────────── */
-    --sloth-text-primary: #f3eee1;
-    --sloth-text-secondary: #a79f8c;
-
-    /* ── Brand accents ────────────────────────────────────────── */
-    --sloth-brass: #c87b54;
-    --sloth-brass-soft: #8f5636;
-    --sloth-brass-text: #c87b54;
-    --sloth-brass-button: #c87b54;
-    --sloth-button-label: #1b1f1a;
-    --sloth-sage: #7fa06b;
-    --sloth-rust: #9c4a3d;
-
-    /* ── Category colors ──────────────────────────────────────── */
-    --sloth-dusty-blue: #6e8fb0;
-    --sloth-ochre: #c9a227;
-
-    /* ── Static tokens ────────────────────────────────────────── */
-    --sloth-ink: #1b1f1a;
-    --sloth-parchment: #f3eee1;
-
-    /* ── Utility tokens ───────────────────────────────────────── */
-    --sloth-hairline: rgba(243, 238, 225, 0.09);
-    --sloth-tab-bar: rgba(18, 20, 28, 0.95);
+    @variant dark {
+      --sloth-surface-bg: #1b1f1a;
+      --sloth-surface-card: #242920;
+      --sloth-surface-elevated: #2e3428;
+      --sloth-text-primary: #f3eee1;
+      --sloth-text-secondary: #a79f8c;
+      --sloth-brass: #c87b54;
+      --sloth-brass-soft: #8f5636;
+      --sloth-brass-text: #c87b54;
+      --sloth-brass-button: #c87b54;
+      --sloth-button-label: #1b1f1a;
+      --sloth-sage: #7fa06b;
+      --sloth-rust: #9c4a3d;
+      --sloth-dusty-blue: #6e8fb0;
+      --sloth-ochre: #c9a227;
+      --sloth-ink: #1b1f1a;
+      --sloth-parchment: #f3eee1;
+      --sloth-hairline: rgba(243, 238, 225, 0.09);
+      --sloth-tab-bar: rgba(18, 20, 28, 0.95);
+      --background: var(--sloth-surface-bg);
+      --foreground: var(--sloth-text-primary);
+      --surface: var(--sloth-surface-card);
+      --surface-foreground: var(--sloth-text-primary);
+      --surface-secondary: var(--sloth-surface-elevated);
+      --surface-secondary-foreground: var(--sloth-text-primary);
+      --surface-tertiary: var(--sloth-surface-elevated);
+      --surface-tertiary-foreground: var(--sloth-text-primary);
+      --overlay: var(--sloth-surface-card);
+      --overlay-foreground: var(--sloth-text-primary);
+      --backdrop: rgba(8, 9, 13, 0.6);
+      --muted: var(--sloth-text-secondary);
+      --default: var(--sloth-surface-elevated);
+      --default-foreground: var(--sloth-text-primary);
+      --accent: var(--sloth-brass-button);
+      --accent-foreground: var(--sloth-button-label);
+      --segment: var(--sloth-surface-elevated);
+      --segment-foreground: var(--sloth-text-primary);
+      --field-background: var(--sloth-surface-elevated);
+      --field-foreground: var(--sloth-text-primary);
+      --field-placeholder: var(--sloth-text-secondary);
+      --field-border: var(--sloth-hairline);
+      --success: var(--sloth-sage);
+      --success-foreground: var(--sloth-ink);
+      --warning: var(--sloth-ochre);
+      --warning-foreground: var(--sloth-ink);
+      --danger: var(--sloth-rust);
+      --danger-foreground: var(--sloth-parchment);
+      --border: var(--sloth-hairline);
+      --separator: var(--sloth-hairline);
+      --focus: var(--sloth-brass);
+      --link: var(--sloth-brass-text);
+    }
   }
 }
 
 /* ─────────────────────────────────────────────────────────────────
    SLOTH DESIGN TOKENS (@theme)
-   Semantic utility names reference the --sloth-* CSS variables.
-   When the theme is "auto", @media (prefers-color-scheme) drives
-   which variable set is active. When the user picks light or dark,
-   ThemeContext's VariableContextProvider injects the --color-*
-   values directly, overriding the var() cascade.
+   Semantic utility names reference the runtime --sloth-* variables.
    ───────────────────────────────────────────────────────────────── */
 
 @theme {
@@ -160,34 +191,32 @@
    CUSTOM UTILITIES
    ───────────────────────────────────────────────────────────────── */
 
-/* Safe area insets — provided by react-native-css's SafeAreaProvider wrapper,
-   which sets --react-native-css-safe-area-inset-{top,right,bottom,left}
-   via VariableContext. */
+/* Safe area insets are resolved by Uniwind's native safe-area utilities. */
 @utility pt-safe {
-  padding-top: var(--react-native-css-safe-area-inset-top);
+  padding-top: env(safe-area-inset-top);
 }
 @utility pb-safe {
-  padding-bottom: var(--react-native-css-safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 @utility pl-safe {
-  padding-left: var(--react-native-css-safe-area-inset-left);
+  padding-left: env(safe-area-inset-left);
 }
 @utility pr-safe {
-  padding-right: var(--react-native-css-safe-area-inset-right);
+  padding-right: env(safe-area-inset-right);
 }
 @utility px-safe {
-  padding-left: var(--react-native-css-safe-area-inset-left);
-  padding-right: var(--react-native-css-safe-area-inset-right);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 @utility py-safe {
-  padding-top: var(--react-native-css-safe-area-inset-top);
-  padding-bottom: var(--react-native-css-safe-area-inset-bottom);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 @utility p-safe {
-  padding-top: var(--react-native-css-safe-area-inset-top);
-  padding-right: var(--react-native-css-safe-area-inset-right);
-  padding-bottom: var(--react-native-css-safe-area-inset-bottom);
-  padding-left: var(--react-native-css-safe-area-inset-left);
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
 }
 
 @utility hairline {

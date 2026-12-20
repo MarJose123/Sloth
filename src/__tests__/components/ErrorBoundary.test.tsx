@@ -20,12 +20,6 @@ import { Text } from "react-native";
 import { act, create } from "react-test-renderer";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 
-// Mock nativewind
-jest.mock("nativewind", () => ({
-  VariableContextProvider: ({ children }: { children: React.ReactNode }) =>
-    children,
-}));
-
 // Mock ThemeContext
 jest.mock("@/theme/ThemeContext", () => {
   const colors = jest.requireActual("@/theme/colors").darkColors;

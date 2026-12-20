@@ -11,14 +11,8 @@
 
 import type { ReactNode } from "react";
 import { useState, useCallback } from "react";
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Button } from "heroui-native/button";
 import { router, useFocusEffect } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import * as ScreenCapture from "expo-screen-capture";
@@ -50,30 +44,33 @@ function SegmentedThemeControl({
   const colors = useColors();
   return (
     <View
-      className="flex-row rounded-[10px]  p-0.5"
+      className="flex-row rounded-[10px] p-0.5"
       style={{
         backgroundColor: colors.surfaceElevated,
       }}
     >
       {THEME_OPTIONS.map((option) => (
-        <Pressable
+        <Button
           key={option}
           onPress={() => onChange(option)}
-          className="rounded-lg px-[10px] py-[5px] active:opacity-80"
+          variant="ghost"
+          size="sm"
+          accessibilityLabel={`${option} theme`}
+          accessibilityState={{ selected: option === value }}
+          className="h-8 min-h-0 rounded-lg px-2 py-1"
           style={{
-            backgroundColor: option === value ? colors.brassButton : undefined,
+            backgroundColor: option === value ? colors.brassText : undefined,
           }}
         >
           <Text
             className="text-[11.5px] font-manrope-bold capitalize"
             style={{
-              color:
-                option === value ? colors.buttonLabel : colors.textSecondary,
+              color: option === value ? colors.parchment : colors.textSecondary,
             }}
           >
             {option}
           </Text>
-        </Pressable>
+        </Button>
       ))}
     </View>
   );
@@ -83,7 +80,7 @@ function SectionLabel({ label }: { label: string }) {
   const colors = useColors();
   return (
     <Text
-      className="mb-2 mt-[18px] font-mono text-[11.5px] uppercase tracking-[0.08em] "
+      className="mb-2.5 mt-6 font-mono text-[11.5px] uppercase tracking-[0.08em]"
       style={{
         color: colors.brassText,
       }}
@@ -98,12 +95,28 @@ function Chevron() {
   return <ChevronRightIcon size={18} color={colors.textSecondary} />;
 }
 
+function SettingsGroup({ children }: { children: ReactNode }) {
+  const colors = useColors();
+  return (
+    <View
+      className="rounded-2xl border px-3"
+      style={{
+        backgroundColor: colors.surfaceCard,
+        borderColor: colors.hairline,
+      }}
+    >
+      {children}
+    </View>
+  );
+}
+
 interface SettingsRowProps {
   icon: LucideIconName;
   title: string;
   description?: string;
   right?: ReactNode;
   onPress?: () => void;
+  isLast?: boolean;
 }
 
 function SettingsRow({
@@ -112,28 +125,29 @@ function SettingsRow({
   description,
   right,
   onPress,
+  isLast = false,
 }: SettingsRowProps) {
   const colors = useColors();
   const content = (
     <View
-      className="flex-row items-center border-b py-[13px]"
+      className="flex-row items-start gap-3 py-3.5"
       style={{
         borderColor: colors.hairline,
+        borderBottomWidth: isLast ? 0 : StyleSheet.hairlineWidth,
       }}
     >
-      <View className="mr-3 flex-1 flex-row items-center gap-3">
-        <View
-          className="h-[30px] w-[30px] flex-shrink-0 items-center justify-center rounded-[9px] "
-          style={{
-            backgroundColor: colors.surfaceElevated,
-          }}
-        >
-          <Lucide name={icon} size={14} color={colors.brass} />
-        </View>
-        <View className="flex-1">
+      <View
+        className="h-[30px] w-[30px] flex-shrink-0 items-center justify-center rounded-[9px]"
+        style={{
+          backgroundColor: colors.surfaceElevated,
+        }}
+      >
+        <Lucide name={icon} size={14} color={colors.brass} />
+      </View>
+      <View className="min-w-0 flex-1 flex-row flex-wrap items-start gap-x-3 gap-y-2">
+        <View className="min-w-[72px] flex-1">
           <Text
-            className="text-[14.5px] font-manrope-semibold "
-            numberOfLines={1}
+            className="text-[14.5px] font-manrope-semibold"
             style={{
               color: colors.textPrimary,
             }}
@@ -142,8 +156,7 @@ function SettingsRow({
           </Text>
           {description !== undefined && (
             <Text
-              className="mt-[1px] text-[12px]"
-              numberOfLines={2}
+              className="mt-0.5 text-[12px]"
               style={{
                 color: colors.textSecondary,
               }}
@@ -152,16 +165,21 @@ function SettingsRow({
             </Text>
           )}
         </View>
+        {right}
       </View>
-      {right}
     </View>
   );
 
   if (onPress !== undefined) {
     return (
-      <Pressable onPress={onPress} className="active:opacity-70">
+      <Button
+        onPress={onPress}
+        variant="ghost"
+        accessibilityLabel={title}
+        className="h-auto self-stretch active:opacity-70"
+      >
         {content}
-      </Pressable>
+      </Button>
     );
   }
 
@@ -267,16 +285,19 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Animated.View entering={FadeInDown.duration(450)}>
-          <View className="mb-[22px] flex-row items-center gap-3">
-            <Pressable
+          <View className="mb-1 flex-row items-center gap-3">
+            <Button
               onPress={() => router.back()}
               hitSlop={8}
+              variant="ghost"
+              isIconOnly
+              accessibilityLabel="Back"
               className="active:opacity-60"
             >
               <Lucide name="arrow-left" size={22} color={colors.textPrimary} />
-            </Pressable>
+            </Button>
             <Text
-              className="font-fraunces-medium text-[22px] "
+              className="font-fraunces-medium text-[26px]"
               style={{ color: colors.textPrimary }}
             >
               Settings
@@ -286,162 +307,183 @@ export default function SettingsScreen() {
 
         {/* ── Appearance ──────────────────────────────────────────────────── */}
         <SectionLabel label="Appearance" />
-        <SettingsRow
-          icon="palette"
-          title="Theme"
-          description={
-            preference === "auto"
-              ? "Auto — follows your device theme"
-              : preference === "dark"
-                ? "Dark theme active"
-                : "Light theme active"
-          }
-          right={
-            loaded ? (
-              <SegmentedThemeControl
-                value={preference}
-                onChange={handleThemeChange}
-              />
-            ) : null
-          }
-        />
+        <SettingsGroup>
+          <SettingsRow
+            icon="palette"
+            title="Theme"
+            description={
+              preference === "auto"
+                ? "Auto — follows your device theme"
+                : preference === "dark"
+                  ? "Dark theme active"
+                  : "Light theme active"
+            }
+            right={
+              loaded ? (
+                <SegmentedThemeControl
+                  value={preference}
+                  onChange={handleThemeChange}
+                />
+              ) : null
+            }
+            isLast
+          />
+        </SettingsGroup>
 
         {/* ── Security ────────────────────────────────────────────────────── */}
         <SectionLabel label="Security" />
-        <SettingsRow
-          icon="fingerprint"
-          title="Face / Touch ID"
-          description="Unlock Sloth with biometrics"
-          right={
-            <Toggle
-              value={biometricEnabled}
-              onValueChange={handleBiometricToggle}
-            />
-          }
-        />
-        <SettingsRow
-          icon="key-round"
-          title="Backup PIN"
-          description={
-            pinHash
-              ? "Change or remove your backup PIN"
-              : "Not set — add a backup PIN"
-          }
-          onPress={() => {
-            if (!pinHash) {
-              router.push("/pin-setup");
-              return;
-            }
-            // Ask first — only open the PIN screen if the user chooses Update.
-            Alert.alert(
-              "Backup PIN",
-              "Do you want to remove your backup PIN or set a new one?\n\nIf you remove it, biometrics can no longer be disabled unless you set a new backup PIN.",
-              [
-                {
-                  text: "Remove",
-                  style: "destructive",
-                  onPress: async () => {
-                    await storage.removePinHash();
-                    setPinHash(null);
-                    toast.success("Backup PIN removed");
-                  },
-                },
-                {
-                  text: "Update",
-                  onPress: () => router.push("/pin-setup"),
-                },
-                { text: "Cancel", style: "cancel" },
-              ],
-            );
-          }}
-          right={<Chevron />}
-        />
-        {(pinHash !== null || biometricEnabled) && (
+        <SettingsGroup>
           <SettingsRow
-            icon="lock"
-            title="Lock now"
-            description="Lock the app immediately"
-            onPress={handleLockNow}
+            icon="fingerprint"
+            title="Face / Touch ID"
+            description="Unlock Sloth with biometrics"
+            right={
+              <Toggle
+                value={biometricEnabled}
+                onValueChange={handleBiometricToggle}
+                accessibilityLabel="Face / Touch ID"
+              />
+            }
           />
-        )}
-        <SettingsRow
-          icon="shield"
-          title="Allow screenshots"
-          description={
-            screenshotsEnabled
-              ? "On — screen visible in app switcher"
-              : "Off — screen hidden in app switcher"
-          }
-          right={
-            <Toggle
-              value={screenshotsEnabled}
-              onValueChange={handleScreenshotsToggle}
+          <SettingsRow
+            icon="key-round"
+            title="Backup PIN"
+            description={
+              pinHash
+                ? "Change or remove your backup PIN"
+                : "Not set — add a backup PIN"
+            }
+            onPress={() => {
+              if (!pinHash) {
+                router.push("/pin-setup");
+                return;
+              }
+              // Ask first — only open the PIN screen if the user chooses Update.
+              Alert.alert(
+                "Backup PIN",
+                "Do you want to remove your backup PIN or set a new one?\n\nIf you remove it, biometrics can no longer be disabled unless you set a new backup PIN.",
+                [
+                  {
+                    text: "Remove",
+                    style: "destructive",
+                    onPress: async () => {
+                      await storage.removePinHash();
+                      setPinHash(null);
+                      toast.success("Backup PIN removed");
+                    },
+                  },
+                  {
+                    text: "Update",
+                    onPress: () => router.push("/pin-setup"),
+                  },
+                  { text: "Cancel", style: "cancel" },
+                ],
+              );
+            }}
+            right={<Chevron />}
+          />
+          {(pinHash !== null || biometricEnabled) && (
+            <SettingsRow
+              icon="lock"
+              title="Lock now"
+              description="Lock the app immediately"
+              onPress={handleLockNow}
             />
-          }
-        />
-        <SettingsRow
-          icon="eye-off"
-          title="Hide amounts"
-          description={
-            amountsHidden
-              ? "On — balances and amounts are masked"
-              : "Off — balances and amounts are visible"
-          }
-          right={
-            <Toggle value={amountsHidden} onValueChange={toggleAmountsHidden} />
-          }
-        />
+          )}
+          <SettingsRow
+            icon="shield"
+            title="Allow screenshots"
+            description={
+              screenshotsEnabled
+                ? "On — screen visible in app switcher"
+                : "Off — screen hidden in app switcher"
+            }
+            right={
+              <Toggle
+                value={screenshotsEnabled}
+                onValueChange={handleScreenshotsToggle}
+                accessibilityLabel="Allow screenshots"
+              />
+            }
+          />
+          <SettingsRow
+            icon="eye-off"
+            title="Hide amounts"
+            description={
+              amountsHidden
+                ? "On — balances and amounts are masked"
+                : "Off — balances and amounts are visible"
+            }
+            right={
+              <Toggle
+                value={amountsHidden}
+                onValueChange={toggleAmountsHidden}
+                accessibilityLabel="Hide amounts"
+              />
+            }
+            isLast
+          />
+        </SettingsGroup>
 
         {/* ── Data ────────────────────────────────────────────────────────── */}
         <SectionLabel label="Data" />
-        <SettingsRow
-          icon="wallet"
-          title="Accounts"
-          description="Manage your accounts"
-          onPress={() => router.navigate("/(app)/accounts")}
-          right={<Chevron />}
-        />
-        <SettingsRow
-          icon="tags"
-          title="Categories"
-          description="Manage expense types"
-          onPress={() => router.push("/(app)/categories")}
-          right={<Chevron />}
-        />
-        <SettingsRow
-          icon="download"
-          title="Export data"
-          description="Export filtered transaction history as CSV"
-          onPress={() => router.push("/export")}
-          right={<Chevron />}
-        />
-        <SettingsRow
-          icon="database"
-          title="Backup & restore"
-          description="Save or restore a passphrase-encrypted backup"
-          onPress={() => router.push("/backup")}
-          right={<Chevron />}
-        />
+        <SettingsGroup>
+          <SettingsRow
+            icon="wallet"
+            title="Accounts"
+            description="Manage your accounts"
+            onPress={() => router.navigate("/(app)/accounts")}
+            right={<Chevron />}
+          />
+          <SettingsRow
+            icon="tags"
+            title="Categories"
+            description="Manage expense types"
+            onPress={() => router.push("/(app)/categories")}
+            right={<Chevron />}
+          />
+          <SettingsRow
+            icon="download"
+            title="Export data"
+            description="Export filtered transaction history as CSV"
+            onPress={() => router.push("/export")}
+            right={<Chevron />}
+          />
+          <SettingsRow
+            icon="database"
+            title="Backup & restore"
+            description="Save or restore a passphrase-encrypted backup"
+            onPress={() => router.push("/backup")}
+            right={<Chevron />}
+            isLast
+          />
+        </SettingsGroup>
 
         {/* ── Support ─────────────────────────────────────────────────────── */}
         <SectionLabel label="Support" />
-        <SettingsRow
-          icon="heart"
-          title="Donate"
-          description="Support development directly"
-          onPress={() => setShowDonate(true)}
-          right={<Chevron />}
-        />
+        <SettingsGroup>
+          <SettingsRow
+            icon="heart"
+            title="Donate"
+            description="Support development directly"
+            onPress={() => setShowDonate(true)}
+            right={<Chevron />}
+            isLast
+          />
+        </SettingsGroup>
 
         {/* ── About ───────────────────────────────────────────────────────── */}
         <SectionLabel label="About" />
-        <SettingsRow
-          icon="info"
-          title="About Sloth"
-          description={`Version ${APP_VERSION} · license, source code`}
-          onPress={() => router.push("/about")}
-          right={<Chevron />}
-        />
+        <SettingsGroup>
+          <SettingsRow
+            icon="info"
+            title="About Sloth"
+            description={`Version ${APP_VERSION} · license, source code`}
+            onPress={() => router.push("/about")}
+            right={<Chevron />}
+            isLast
+          />
+        </SettingsGroup>
 
         {/* ── Build stamp ── */}
         <Text

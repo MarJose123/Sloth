@@ -11,13 +11,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { Button } from "heroui-native/button";
 import { router } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { Lucide } from "@react-native-vector-icons/lucide";
@@ -173,30 +173,31 @@ export default function DashboardScreen() {
               {getGreeting()}
             </Text>
             <View className="flex-row items-center gap-4">
-              <Pressable
+              <Button
                 onPress={toggleAmountsHidden}
-                hitSlop={12}
                 accessibilityLabel={
                   amountsHidden ? "Show amounts" : "Hide amounts"
                 }
-                accessibilityRole="button"
-                className="active:opacity-60"
+                accessibilityState={{ checked: amountsHidden }}
+                variant="ghost"
+                isIconOnly
+                className="h-11 w-11 items-center justify-center p-0"
               >
                 <Lucide
                   name={amountsHidden ? "eye-off" : "eye"}
                   size={18}
                   color={colors.textSecondary}
                 />
-              </Pressable>
-              <Pressable
+              </Button>
+              <Button
                 onPress={handleLock}
-                hitSlop={12}
                 accessibilityLabel="Lock app"
-                accessibilityRole="button"
-                className="active:opacity-60"
+                variant="ghost"
+                isIconOnly
+                className="h-11 w-11 items-center justify-center p-0"
               >
                 <Lucide name="lock" size={18} color={colors.textSecondary} />
-              </Pressable>
+              </Button>
             </View>
           </View>
         </Animated.View>

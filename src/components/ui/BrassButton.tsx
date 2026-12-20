@@ -9,7 +9,7 @@
  *  of this license document, but changing it is not allowed.
  */
 
-import { Pressable, Text } from "react-native";
+import { Button } from "heroui-native/button";
 import { useColors } from "@/theme/ThemeContext";
 
 interface BrassButtonProps {
@@ -20,17 +20,18 @@ interface BrassButtonProps {
 export function BrassButton({ label, onPress }: BrassButtonProps) {
   const colors = useColors();
   return (
-    <Pressable
+    <Button
       onPress={onPress}
-      className="items-center rounded-[14px] p-4 active:opacity-80"
+      accessibilityRole="button"
+      className="items-center rounded-[14px] p-4"
       style={{ backgroundColor: colors.brassButton }}
     >
-      <Text
+      <Button.Label
         className="font-manrope-bold text-[15px]"
         style={{ color: colors.buttonLabel }}
       >
         {label}
-      </Text>
-    </Pressable>
+      </Button.Label>
+    </Button>
   );
 }

@@ -56,6 +56,7 @@ export default function AppLayout() {
         >
           <TabBarButton
             Icon={HomeIcon}
+            accessibilityLabel="Dashboard"
             isFocused={
               pathname === "/(app)/dashboard" ||
               pathname === "/dashboard" ||
@@ -69,6 +70,7 @@ export default function AppLayout() {
 
           <TabBarButton
             Icon={AccountsIcon}
+            accessibilityLabel="Accounts"
             isFocused={
               pathname === "/(app)/accounts" || pathname === "/accounts"
             }
@@ -85,6 +87,7 @@ export default function AppLayout() {
 
           <TabBarButton
             Icon={TransactionsIcon}
+            accessibilityLabel="Transactions"
             isFocused={
               pathname === "/(app)/transactions" || pathname === "/transactions"
             }
@@ -95,6 +98,7 @@ export default function AppLayout() {
 
           <TabBarButton
             Icon={SettingsIcon}
+            accessibilityLabel="Settings"
             isFocused={
               pathname === "/(app)/settings" || pathname === "/settings"
             }

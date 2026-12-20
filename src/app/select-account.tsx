@@ -9,9 +9,17 @@
  *  of this license document, but changing it is not allowed.
  */
 
-import { useCallback } from "react";
-import { Image, Text, View, Pressable } from "react-native";
+import { useCallback, useRef, type ComponentRef } from "react";
+import {
+  Image,
+  ScrollView,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { router } from "expo-router";
+import { BottomSheet, type BottomSheetRef } from "heroui-native/bottom-sheet";
+import { Button } from "heroui-native/button";
 import { documentDirectory } from "expo-file-system/legacy";
 import { useAccountsData } from "@/hooks/useAccountsData";
 import { useAmountsVisibility } from "@/hooks/useAmountsVisibility";
@@ -65,7 +73,7 @@ function AccountRow({
       : colors.textPrimary;
 
   return (
-    <Pressable
+    <Button
       onPress={() => onSelect(account.id)}
       className="mb-2.5 flex-row items-center gap-4 rounded-2xl border px-4 py-3.5 active:opacity-70"
       style={{
@@ -123,7 +131,7 @@ function AccountRow({
       <Text className="font-mono text-[13.5px]" style={{ color: balanceColor }}>
         {amountsHidden ? HIDDEN_AMOUNT : formatCurrency(account.balanceCents)}
       </Text>
-    </Pressable>
+    </Button>
   );
 }
 
@@ -131,6 +139,9 @@ function AccountRow({
 
 export default function SelectAccountSheet() {
   const colors = useColors();
+  const { height } = useWindowDimensions();
+  const sheetRef = useRef<BottomSheetRef>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const { state } = useAccountsData();
   const accounts: AccountWithBalance[] =
     state.status === "ready" ? state.accounts : [];
@@ -138,7 +149,7 @@ export default function SelectAccountSheet() {
 
   const handleSelect = useCallback((accountId: string) => {
     onAccountSelected.emit(accountId);
-    router.back();
+    void sheetRef.current?.dismiss();
   }, []);
 
   const handleDismiss = useCallback(() => {
@@ -146,56 +157,61 @@ export default function SelectAccountSheet() {
   }, []);
 
   return (
-    <View
-      className="flex-1 justify-end"
-      style={{ backgroundColor: "rgba(8,9,13,0.6)" }}
+    <BottomSheet
+      ref={sheetRef}
+      initialDetentIndex={0}
+      detents={[0.65, 0.9]}
+      maxContentHeight={height * 0.9}
+      backgroundColor={colors.surfaceCard}
+      dimColor={colors.ink}
+      dimOpacity={0.6}
+      scrollableRef={scrollRef}
+      onDidDismiss={handleDismiss}
     >
-      <Pressable
-        onPress={handleDismiss}
-        className="flex-1"
-        accessibilityLabel="Close"
-        accessibilityRole="button"
-      />
-      <View
-        className="rounded-t-[22px] border-t px-5 pb-8 pt-2"
-        style={{
-          backgroundColor: colors.surfaceCard,
-          borderTopColor: colors.hairline,
-        }}
-      >
-        <View className="mb-5 items-center">
-          <View
-            className="h-1 w-9 rounded-full"
-            style={{ backgroundColor: colors.hairline }}
-          />
-        </View>
-        <Text
-          className="mb-6 text-center font-fraunces-medium text-lg"
-          style={{ color: colors.textPrimary }}
-        >
-          Select Account
-        </Text>
-        {status === "loading" && (
-          <View className="py-2">
-            <SkeletonList rows={4} rowHeight={58} />
+      <BottomSheet.Content className="px-5 pb-8 pt-2">
+        <BottomSheet.Header className="mb-5 items-stretch">
+          <View className="items-center">
+            <View
+              className="h-1 w-9 rounded-full"
+              style={{ backgroundColor: colors.hairline }}
+            />
           </View>
-        )}
-        {accounts?.map((account) => (
-          <AccountRow
-            key={account.id}
-            account={account}
-            onSelect={handleSelect}
-          />
-        ))}
-        {accounts?.length === 0 && status !== "loading" && (
-          <Text
-            className="text-center  text-sm font-manrope py-8"
-            style={{ color: colors.textSecondary }}
+          <BottomSheet.Title
+            className="mt-4 self-stretch text-left font-fraunces-medium text-lg"
+            style={{ color: colors.textPrimary }}
           >
-            No accounts yet. Create one first.
-          </Text>
-        )}
-      </View>
-    </View>
+            Select Account
+          </BottomSheet.Title>
+        </BottomSheet.Header>
+        <BottomSheet.Body>
+          <ScrollView
+            ref={scrollRef}
+            style={{ maxHeight: height * 0.64 }}
+            showsVerticalScrollIndicator={false}
+          >
+            {status === "loading" && (
+              <View className="py-2">
+                <SkeletonList rows={4} rowHeight={58} />
+              </View>
+            )}
+            {accounts.map((account) => (
+              <AccountRow
+                key={account.id}
+                account={account}
+                onSelect={handleSelect}
+              />
+            ))}
+            {accounts.length === 0 && status !== "loading" && (
+              <Text
+                className="py-8 text-center text-sm font-manrope"
+                style={{ color: colors.textSecondary }}
+              >
+                No accounts yet. Create one first.
+              </Text>
+            )}
+          </ScrollView>
+        </BottomSheet.Body>
+      </BottomSheet.Content>
+    </BottomSheet>
   );
 }

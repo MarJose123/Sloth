@@ -10,7 +10,9 @@
  */
 
 import { useCallback, useRef, useState } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { Dialog } from "heroui-native/dialog";
+import { Button } from "heroui-native/button";
 import { Lucide } from "@react-native-vector-icons/lucide";
 import { Asset } from "expo-asset";
 import { Image } from "expo-image";
@@ -21,7 +23,6 @@ import {
 } from "expo-media-library";
 import { useColors } from "@/theme/ThemeContext";
 import { toast } from "@/hooks/useToast";
-import Color from "color";
 
 // ─── asset ────────────────────────────────────────────────────────────────────
 
@@ -75,19 +76,15 @@ export function DonateQRModal({ visible, onClose }: DonateQRModalProps) {
   }, []);
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
+    <Dialog
+      isOpen={visible}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) onClose();
+      }}
     >
-      <View
-        className="flex-1 items-center justify-center"
-        style={{
-          backgroundColor: Color(colors.surfaceBg).alpha(0.6).string(),
-        }}
-      >
-        <View
+      <Dialog.Portal unstable_accessibilityContainerViewIsModal>
+        <Dialog.Overlay />
+        <Dialog.Content
           className="w-[82%] rounded-[22px] border p-[26px]"
           style={{
             borderColor: colors.hairline,
@@ -96,29 +93,30 @@ export function DonateQRModal({ visible, onClose }: DonateQRModalProps) {
           }}
         >
           {/* ── Close button ── */}
-          <Pressable
-            onPress={onClose}
-            className="absolute right-4 top-3.5 z-10 active:opacity-60"
+          <Dialog.Close
+            accessibilityRole="button"
+            accessibilityLabel="Close donation dialog"
+            className="absolute right-4 top-3.5 z-10"
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
             <Lucide name="x" size={20} color={colors.textSecondary} />
-          </Pressable>
+          </Dialog.Close>
 
           {/* ── Title ── */}
-          <Text
+          <Dialog.Title
             className="mt-1 text-center font-fraunces-medium text-[19px]"
             style={{ color: colors.textPrimary }}
           >
             Support Sloth
-          </Text>
-          <Text
+          </Dialog.Title>
+          <Dialog.Description
             className="mt-1.5 text-center text-[12px] leading-relaxed"
             style={{ color: colors.textSecondary }}
           >
             {
               " Scan to send a one-time donation. Sloth has no ads, no subscriptions, and no tracking — this is the only way it's funded."
             }
-          </Text>
+          </Dialog.Description>
 
           {/* ── QR code image ── */}
           <View
@@ -135,19 +133,20 @@ export function DonateQRModal({ visible, onClose }: DonateQRModalProps) {
           </View>
 
           {/* ── Save button ── */}
-          <Pressable
+          <Button
+            testID="donate-save-button"
             onPress={handleSave}
-            className="mt-4 flex-row items-center justify-center gap-2 rounded-[12px] py-[13px] active:opacity-80"
+            className="mt-4 flex-row items-center justify-center gap-2 rounded-[12px] py-[13px]"
             style={{ backgroundColor: colors.brassButton }}
           >
             <Lucide name="download" size={16} color={colors.buttonLabel} />
-            <Text
+            <Button.Label
               className="font-manrope-bold text-[13.5px]"
               style={{ color: colors.buttonLabel }}
             >
               Save to Photos
-            </Text>
-          </Pressable>
+            </Button.Label>
+          </Button>
 
           {/* ── Success toast ── */}
           {saved && (
@@ -156,13 +155,14 @@ export function DonateQRModal({ visible, onClose }: DonateQRModalProps) {
               <Text
                 className="text-center font-mono text-[11px]"
                 style={{ color: colors.sage }}
+                accessibilityLiveRegion="polite"
               >
                 Saved to gallery
               </Text>
             </View>
           )}
-        </View>
-      </View>
-    </Modal>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog>
   );
 }

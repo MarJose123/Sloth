@@ -10,7 +10,8 @@
  */
 
 import { Component, useState, type ReactNode } from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text } from "react-native";
+import { Button } from "heroui-native/button";
 import { useColors } from "@/theme/ThemeContext";
 import { SlothAppIcon } from "@/components/SlothAppIcon";
 
@@ -87,9 +88,10 @@ function ErrorFallback({
         }
       </Text>
 
-      <Pressable
+      <Button
         onPress={onReset}
-        className="mt-8 rounded-[14px] px-8 py-3 active:opacity-80"
+        variant="ghost"
+        className="mt-8 min-h-11 rounded-[14px] px-8 py-3 active:opacity-80"
         style={{ backgroundColor: colors.brassButton }}
       >
         <Text
@@ -98,12 +100,14 @@ function ErrorFallback({
         >
           Try Again
         </Text>
-      </Pressable>
+      </Button>
 
-      <Pressable
+      <Button
         onPress={() => setShowDetails((v) => !v)}
-        className="mt-6"
+        variant="ghost"
+        className="mt-6 min-h-11 justify-center"
         hitSlop={12}
+        accessibilityState={{ expanded: showDetails }}
       >
         <Text
           className="font-mono text-[10.5px] uppercase tracking-[0.08em]"
@@ -111,7 +115,7 @@ function ErrorFallback({
         >
           {showDetails ? "Hide details" : "Error details"}
         </Text>
-      </Pressable>
+      </Button>
 
       {showDetails && error !== null && (
         <View

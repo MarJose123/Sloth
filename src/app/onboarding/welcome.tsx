@@ -10,7 +10,8 @@
  */
 
 import { useCallback, useMemo, useState } from "react";
-import { View, Text, Dimensions, Pressable } from "react-native";
+import { View, Text, Dimensions } from "react-native";
+import { Button } from "heroui-native/button";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -281,14 +282,23 @@ function StepDots({
   return (
     <View style={styles.dotsRow}>
       {Array.from({ length: TOTAL_SLIDES }).map((_, i) => (
-        <Pressable key={i} onPress={() => onDotPress(i)} hitSlop={10}>
+        <Button
+          key={i}
+          onPress={() => onDotPress(i)}
+          variant="ghost"
+          isIconOnly
+          accessibilityLabel={`Go to slide ${i + 1}`}
+          accessibilityState={{ selected: i === activeIndex }}
+          className="min-h-11 min-w-11 items-center justify-center p-0"
+          hitSlop={10}
+        >
           <View
             style={[
               styles.dot,
               i === activeIndex ? styles.dotActive : styles.dotInactive,
             ]}
           />
-        </Pressable>
+        </Button>
       ))}
     </View>
   );
@@ -300,7 +310,9 @@ function BrassBtn({ label, onPress }: { label: string; onPress: () => void }) {
   const styles = useMemo(() => createStyles(color), [color]);
 
   return (
-    <Pressable
+    <Button
+      variant="ghost"
+      className="items-center rounded-[14px]"
       style={({ pressed }: { pressed: boolean }) => [
         styles.brassBtn,
         pressed && { opacity: 0.82 },
@@ -308,7 +320,7 @@ function BrassBtn({ label, onPress }: { label: string; onPress: () => void }) {
       onPress={onPress}
     >
       <Text style={styles.brassBtnLabel}>{label}</Text>
-    </Pressable>
+    </Button>
   );
 }
 
@@ -481,12 +493,13 @@ function SlideBiometric({
           label={isAuthenticating ? "Waiting\u2026" : "Enable Face / Touch ID"}
           onPress={handleEnableBiometrics}
         />
-        <Pressable
+        <Button
           onPress={() => router.push("/onboarding/pin-setup")}
-          style={{ alignItems: "center", paddingVertical: 4 }}
+          variant="ghost"
+          className="min-h-11 items-center justify-center py-1"
         >
           <Text style={styles.pinFallbackText}>Use a 6-digit PIN instead</Text>
-        </Pressable>
+        </Button>
       </View>
     </View>
   );

@@ -20,12 +20,6 @@ import { Dimensions, StyleSheet, View } from "react-native";
 import { act, create } from "react-test-renderer";
 import ReceiptScanScreen from "@/app/receipt-scan";
 
-// Mock NativeWind's VariableContextProvider — handled by Metro/Babel, not Jest.
-jest.mock("nativewind", () => ({
-  VariableContextProvider: ({ children }: { children: React.ReactNode }) =>
-    children,
-}));
-
 // Mock ThemeContext — useColors and useTheme return predictable values.
 jest.mock("@/theme/ThemeContext", () => {
   const colors = jest.requireActual("@/theme/colors").darkColors;

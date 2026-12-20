@@ -17,7 +17,9 @@
  */
 
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { TextField } from "heroui-native/text-field";
+import { Label } from "heroui-native/label";
+import { FieldError } from "heroui-native/field-error";
 import { useColors } from "@/theme/ThemeContext";
 
 interface FormFieldProps {
@@ -29,28 +31,35 @@ interface FormFieldProps {
 export function FormField({ label, error, children }: FormFieldProps) {
   const colors = useColors();
   return (
-    <View
-      className="rounded-2xl border   px-4 py-3.5"
+    <TextField
+      isInvalid={Boolean(error)}
+      className="rounded-2xl border px-4 py-3.5"
       style={{
         borderColor: colors.hairline,
         backgroundColor: colors.surfaceCard,
       }}
     >
-      <Text
-        className="mb-1 font-mono text-[10.5px] uppercase tracking-[0.06em] "
-        style={{ color: colors.textSecondary }}
-      >
-        {label}
-      </Text>
+      <Label isInvalid={Boolean(error)} className="mb-1">
+        <Label.Text
+          className="font-mono text-[10.5px] uppercase tracking-[0.06em]"
+          style={{ color: colors.textSecondary }}
+        >
+          {label}
+        </Label.Text>
+      </Label>
       {children}
       {error ? (
-        <Text
-          className="mt-1 font-mono text-[10px] "
-          style={{ color: colors.rust }}
+        <FieldError
+          isInvalid
+          className="mt-1"
+          textProps={{
+            className: "font-mono text-[10px]",
+            style: { color: colors.rust },
+          }}
         >
           {error}
-        </Text>
+        </FieldError>
       ) : null}
-    </View>
+    </TextField>
   );
 }

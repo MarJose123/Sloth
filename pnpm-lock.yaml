@@ -251,6 +251,9 @@ importers:
       "@hookform/resolvers":
         specifier: ^5.4.0
         version: 5.9.2(@sinclair/typebox@0.27.12)(react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.0))(zod@4.6.7)
+      "@lodev09/react-native-true-sheet":
+        specifier: ^4.2.3
+        version: 4.2.3(fddf740832ac1d88d81978e7c44a6f06)
       "@noble/hashes":
         specifier: ^2.5.1
         version: 2.5.1
@@ -359,12 +362,12 @@ importers:
       expo-widgets:
         specifier: ~58.0.34
         version: 58.0.34(@babel/core@7.29.20(supports-color@8.1.1))(expo@58.1.4)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+      heroui-native:
+        specifier: ^1.1.2
+        version: 1.1.2(3fb384934e845450ac0e55a60d3be4a4)
       lottie-react-native:
         specifier: ~7.5.2
         version: 7.5.2(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
-      nativewind:
-        specifier: ^5.0.0-preview.4
-        version: 5.0.0-rc.2(react-native-css@4.0.0-rc.1(@expo/metro-config@58.0.28(expo@58.1.4)(supports-color@8.1.1)(typescript@6.0.3))(lightningcss@1.30.1)(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(tailwindcss@4.3.5)
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -384,16 +387,16 @@ importers:
         specifier: ~3.3.0
         version: 3.3.0(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       react-native-reanimated:
-        specifier: 4.7.1
+        specifier: ^4.7.1
         version: 4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       react-native-safe-area-context:
-        specifier: ~5.11.1
+        specifier: ^5.11.1
         version: 5.11.1(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       react-native-screens:
         specifier: ~4.31.0
         version: 4.31.0(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       react-native-svg:
-        specifier: 15.16.0
+        specifier: ^15.16.0
         version: 15.16.0(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       react-native-web:
         specifier: ~0.21.2
@@ -404,6 +407,15 @@ importers:
       sonner-native:
         specifier: ^0.26.4
         version: 0.26.5(5103a97417297c7f5901d97462017bcd)
+      tailwind-merge:
+        specifier: ^3.7.3
+        version: 3.7.3
+      tailwind-variants:
+        specifier: ^4.1.0
+        version: 4.1.0
+      uniwind:
+        specifier: ^1.14.1
+        version: 1.14.1(@expo/metro-config@58.0.28(expo@58.1.4)(supports-color@8.1.1)(typescript@6.0.3))(metro-cache@0.88.2(supports-color@8.1.1))(metro-transform-worker@0.88.2(supports-color@8.1.1))(metro@0.88.2(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(tailwindcss@4.3.5)
       zod:
         specifier: ^4.4.3
         version: 4.6.7
@@ -453,6 +465,9 @@ importers:
       prettier-plugin-tailwindcss:
         specifier: ^0.5.11
         version: 0.5.14(prettier@3.10.3)
+      react-test-renderer:
+        specifier: 19.3.0
+        version: 19.3.0(react@19.3.0)
       tailwindcss:
         specifier: ^4.3.2
         version: 4.3.5
@@ -2080,6 +2095,40 @@ packages:
         integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==,
       }
 
+  "@lodev09/react-native-true-sheet@4.2.3":
+    resolution:
+      {
+        integrity: sha512-Yx5acMibW/fU6i/Y+oyITyfLKltfA5AdgE4lIgbE8bWERDdvHApDCC9U0+77hMCoXhWO6IvwUXhah7osVoO4ew==,
+      }
+    peerDependencies:
+      "@radix-ui/react-dialog": ">=1"
+      "@radix-ui/react-presence": ">=1"
+      "@react-navigation/native": ">=7.3.0"
+      expo-router: ">=57.0.0"
+      react: "*"
+      react-dom: "*"
+      react-native: ">=0.82.0"
+      react-native-reanimated: ">=4.1.0"
+      react-native-worklets: ">=0.5.0"
+      standard-navigation: ">=0.0.9"
+    peerDependenciesMeta:
+      "@radix-ui/react-dialog":
+        optional: true
+      "@radix-ui/react-presence":
+        optional: true
+      "@react-navigation/native":
+        optional: true
+      expo-router:
+        optional: true
+      react-dom:
+        optional: true
+      react-native-reanimated:
+        optional: true
+      react-native-worklets:
+        optional: true
+      standard-navigation:
+        optional: true
+
   "@noble/hashes@2.5.1":
     resolution:
       {
@@ -2783,11 +2832,26 @@ packages:
         integrity: sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g==,
       }
 
+  "@tailwindcss/node@4.3.3":
+    resolution:
+      {
+        integrity: sha512-/T8IKEsf9VTU6tLjgC7+sv2mOPtQxzE2jMw7u4Tt40Tx+QSZxpzh95/H6cMKoja9XuW7iMdLJYBB0o9G1CaAgg==,
+      }
+
   "@tailwindcss/node@4.3.5":
     resolution:
       {
         integrity: sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g==,
       }
+
+  "@tailwindcss/oxide-android-arm64@4.3.3":
+    resolution:
+      {
+        integrity: sha512-Y85A2gmPSkl5Ve5qR86GL4HT509cFqQh1aes9p3sSkyTPwt0Pppf3GkwGe4JPACcRYjgJIEhQgM6dBClnr0NYw==,
+      }
+    engines: { node: ">= 20" }
+    cpu: [arm64]
+    os: [android]
 
   "@tailwindcss/oxide-android-arm64@4.3.5":
     resolution:
@@ -2798,6 +2862,15 @@ packages:
     cpu: [arm64]
     os: [android]
 
+  "@tailwindcss/oxide-darwin-arm64@4.3.3":
+    resolution:
+      {
+        integrity: sha512-BiaWatpBcERQFDlOjRDpIVXuFK5PJez5SA4JMg6VYZdBYU+qKfV/vqjcIs+IYmtitf1xYQZTwXvU/8y4lfZUGw==,
+      }
+    engines: { node: ">= 20" }
+    cpu: [arm64]
+    os: [darwin]
+
   "@tailwindcss/oxide-darwin-arm64@4.3.5":
     resolution:
       {
@@ -2805,6 +2878,15 @@ packages:
       }
     engines: { node: ">= 20" }
     cpu: [arm64]
+    os: [darwin]
+
+  "@tailwindcss/oxide-darwin-x64@4.3.3":
+    resolution:
+      {
+        integrity: sha512-fAeUqfV5ndhxRwai8cXGzdLvul9utWOmeTkv69unv4ZXixjn61Z+p9lCWdwOwA3TYboG3BwdVuN/RDjhBRl0mw==,
+      }
+    engines: { node: ">= 20" }
+    cpu: [x64]
     os: [darwin]
 
   "@tailwindcss/oxide-darwin-x64@4.3.5":
@@ -2816,6 +2898,15 @@ packages:
     cpu: [x64]
     os: [darwin]
 
+  "@tailwindcss/oxide-freebsd-x64@4.3.3":
+    resolution:
+      {
+        integrity: sha512-iyf5bV6+wnAlflVeEy7R25dupxTNECZN5QMI0qNT6eT+EgaGdZcKhGkr5SdoaWiLJ3spLqIY9VCeSGrwmtg4kw==,
+      }
+    engines: { node: ">= 20" }
+    cpu: [x64]
+    os: [freebsd]
+
   "@tailwindcss/oxide-freebsd-x64@4.3.5":
     resolution:
       {
@@ -2825,6 +2916,15 @@ packages:
     cpu: [x64]
     os: [freebsd]
 
+  "@tailwindcss/oxide-linux-arm-gnueabihf@4.3.3":
+    resolution:
+      {
+        integrity: sha512-aAYUprJAJQWWbRrPvtjdroZ56Md+JM8pMiopS6xGEwDfLhqj+2ver2p4nU4Mb3CRqcMmNBjo8KkUgcxhkzVQGQ==,
+      }
+    engines: { node: ">= 20" }
+    cpu: [arm]
+    os: [linux]
+
   "@tailwindcss/oxide-linux-arm-gnueabihf@4.3.5":
     resolution:
       {
@@ -2833,6 +2933,16 @@ packages:
     engines: { node: ">= 20" }
     cpu: [arm]
     os: [linux]
+
+  "@tailwindcss/oxide-linux-arm64-gnu@4.3.3":
+    resolution:
+      {
+        integrity: sha512-nDxldcEENOxZRzC2uu9jrutZdAAQtb+8WWDCSnWL1zvBk1+FN+x6MtDViPB5AJMfttVCUhehGWus3XBPgatM/w==,
+      }
+    engines: { node: ">= 20" }
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
 
   "@tailwindcss/oxide-linux-arm64-gnu@4.3.5":
     resolution:
@@ -2844,6 +2954,16 @@ packages:
     os: [linux]
     libc: [glibc]
 
+  "@tailwindcss/oxide-linux-arm64-musl@4.3.3":
+    resolution:
+      {
+        integrity: sha512-Md44bD6veX/PC5iyF8cDVnw4HBIANZepRZZ7a8DQOvkfo5WUBwcp6iAuCUz23u+4SUkhJlD3eL7hNdW8ezd/kA==,
+      }
+    engines: { node: ">= 20" }
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
   "@tailwindcss/oxide-linux-arm64-musl@4.3.5":
     resolution:
       {
@@ -2853,6 +2973,16 @@ packages:
     cpu: [arm64]
     os: [linux]
     libc: [musl]
+
+  "@tailwindcss/oxide-linux-x64-gnu@4.3.3":
+    resolution:
+      {
+        integrity: sha512-tx7us1muwOKAKWao2v/GaafFeQboE6aj88vC6ziN2NCGcRm8gWUhwjzg+YdVB1e4boAtdtma4L43onunI6NS4w==,
+      }
+    engines: { node: ">= 20" }
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
 
   "@tailwindcss/oxide-linux-x64-gnu@4.3.5":
     resolution:
@@ -2864,6 +2994,16 @@ packages:
     os: [linux]
     libc: [glibc]
 
+  "@tailwindcss/oxide-linux-x64-musl@4.3.3":
+    resolution:
+      {
+        integrity: sha512-SJxX60smvHgasZoBy11dX6YRjXJFovwWBoedhbQPOBzgFWBHGB+TVPWB9BxzR7TTxU8FQZAI2AyiNCMzFm8Img==,
+      }
+    engines: { node: ">= 20" }
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
   "@tailwindcss/oxide-linux-x64-musl@4.3.5":
     resolution:
       {
@@ -2873,6 +3013,21 @@ packages:
     cpu: [x64]
     os: [linux]
     libc: [musl]
+
+  "@tailwindcss/oxide-wasm32-wasi@4.3.3":
+    resolution:
+      {
+        integrity: sha512-jx1+rPhY/5Ympkktd656HBWEBLxP7dH06losBLjjf5vgCODXvi9KhtftWcMIwTFIDqBr7cRnQkdLnAG+IOlGvQ==,
+      }
+    engines: { node: ">=14.0.0" }
+    cpu: [wasm32]
+    bundledDependencies:
+      - "@napi-rs/wasm-runtime"
+      - "@emnapi/core"
+      - "@emnapi/runtime"
+      - "@tybys/wasm-util"
+      - "@emnapi/wasi-threads"
+      - tslib
 
   "@tailwindcss/oxide-wasm32-wasi@4.3.5":
     resolution:
@@ -2888,6 +3043,15 @@ packages:
       - "@emnapi/wasi-threads"
       - tslib
 
+  "@tailwindcss/oxide-win32-arm64-msvc@4.3.3":
+    resolution:
+      {
+        integrity: sha512-3rc292Ca2ceK6Ulcc/bAVnTs/3nDtoPhyEKlgPv+yQJQi/JS/AMJlqzxvlDacL1nekbrcf6bTqp/jV4qgnPxNQ==,
+      }
+    engines: { node: ">= 20" }
+    cpu: [arm64]
+    os: [win32]
+
   "@tailwindcss/oxide-win32-arm64-msvc@4.3.5":
     resolution:
       {
@@ -2895,6 +3059,15 @@ packages:
       }
     engines: { node: ">= 20" }
     cpu: [arm64]
+    os: [win32]
+
+  "@tailwindcss/oxide-win32-x64-msvc@4.3.3":
+    resolution:
+      {
+        integrity: sha512-yJ0pwIVc/nYeGoV02WtsN8KYyLQv7kyI2wDnkezyJlGGjkd4QLwDGAwl47YpPJeuI0M0ObaXGSPjvWDPeTPggw==,
+      }
+    engines: { node: ">= 20" }
+    cpu: [x64]
     os: [win32]
 
   "@tailwindcss/oxide-win32-x64-msvc@4.3.5":
@@ -2905,6 +3078,13 @@ packages:
     engines: { node: ">= 20" }
     cpu: [x64]
     os: [win32]
+
+  "@tailwindcss/oxide@4.3.3":
+    resolution:
+      {
+        integrity: sha512-krXjAikiaFSPaK/FkAQT5UTx3VormQaiZ5hBFlJZ9UFQGB/rwg1MZIhHAG9smMQRTdyJxP6Qt5MwMtdyU5FWrA==,
+      }
+    engines: { node: ">= 20" }
 
   "@tailwindcss/oxide@4.3.5":
     resolution:
@@ -4202,6 +4382,13 @@ packages:
       {
         integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==,
       }
+
+  culori@4.0.2:
+    resolution:
+      {
+        integrity: sha512-1+BhOB8ahCn4O0cep0Sh2l9KCOfOdY+BXJnKMHFFzDEouSr/el18QwXEMRlOj9UY5nCeA8UN3a/82rUWRBeyBw==,
+      }
+    engines: { node: ^12.20.0 || ^14.13.1 || >=16.0.0 }
 
   data-urls@5.0.0:
     resolution:
@@ -5753,6 +5940,32 @@ packages:
         integrity: sha512-6pEjquH3rqaI6cYAXYPcz9MS4rY6R4ngRgrgfDshRptUZIc3lw0MCIJIGDj9++mfySOuPTHB4nrSW99BCvOPIA==,
       }
 
+  heroui-native@1.1.2:
+    resolution:
+      {
+        integrity: sha512-xac9IC7OjuczWyoBDjRQ6oOsLbc1TxTswyKQeeqKO113fPzs329fPwVS4J2F5oWj2Uo0sSOvw1hHOvMYCLxVxA==,
+      }
+    peerDependencies:
+      "@lodev09/react-native-true-sheet": ^4.1.0
+      expo-blur: ">=14.0.0"
+      react: ">=19.0.0"
+      react-native: ">=0.81.0"
+      react-native-gesture-handler: ^2.28.0 || ^3.0.0
+      react-native-reanimated: ^4.1.1
+      react-native-safe-area-context: ^5.6.0
+      react-native-screens: ">=4"
+      react-native-svg: ^15.12.1
+      react-native-worklets: ">=0.5.1"
+      tailwind-merge: ^3.4.0
+      tailwind-variants: ^3.2.2 || ^4.0.2
+    peerDependenciesMeta:
+      "@lodev09/react-native-true-sheet":
+        optional: true
+      expo-blur:
+        optional: true
+      react-native-screens:
+        optional: true
+
   hosted-git-info@7.0.2:
     resolution:
       {
@@ -6824,6 +7037,12 @@ packages:
         integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==,
       }
 
+  magic-string@0.30.21:
+    resolution:
+      {
+        integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==,
+      }
+
   magic-string@1.5.0:
     resolution:
       {
@@ -7184,16 +7403,6 @@ packages:
       }
     engines: { node: ^12.20.0 || ^14.18.0 || >=16.0.0 }
     hasBin: true
-
-  nativewind@5.0.0-rc.2:
-    resolution:
-      {
-        integrity: sha512-hVCTFSkwa5L0FQBgQRFa9CXgxIUxTQ5c2/W9UjZOJeTmHyDCv/BDts8BNEZxsKgJo8DaWiahSZ7606xCkw/qOA==,
-      }
-    engines: { node: ">=20" }
-    peerDependencies:
-      react-native-css: 4.0.0-rc.1
-      tailwindcss: ">4.1.11"
 
   natural-compare@1.4.0:
     resolution:
@@ -7980,6 +8189,14 @@ packages:
       }
     engines: { node: ">=0.10.0" }
 
+  react-test-renderer@19.3.0:
+    resolution:
+      {
+        integrity: sha512-AUxgv+hRbqjRgx4xVwiWL6cvDDKPAva1VWLXQIMoevqQn9us//C5TX9LEnBGH47D0zvJpjwjxb1umzgOMvE8Wg==,
+      }
+    peerDependencies:
+      react: ^19.3.0
+
   react@19.3.0:
     resolution:
       {
@@ -8658,14 +8875,24 @@ packages:
       }
     engines: { node: ^14.18.0 || >=16.0.0 }
 
-  tailwindcss-safe-area@1.4.0:
+  tailwind-merge@3.7.3:
     resolution:
       {
-        integrity: sha512-G6Ydm1vVLaDse8qe/taf8Bp4ZqAII9lhXD4DNcZu9nreMTBdr584UYfyUPuzxzPOakdRviU3GzjsyQOYGKH8AQ==,
+        integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==,
       }
-    engines: { node: ">=20" }
-    peerDependencies:
-      tailwindcss: ^4.0.0
+
+  tailwind-variants@4.1.0:
+    resolution:
+      {
+        integrity: sha512-oAYpaB3eFFpitkhcaVD+q9Q+evW2L2AHC6uNuIMHqa8WZGVi17OanN4j5d1l99fGDYBWq9LYg0ew/458XVXWlQ==,
+      }
+    engines: { node: ">=16.9.x", pnpm: ">=7.x" }
+
+  tailwindcss@4.3.3:
+    resolution:
+      {
+        integrity: sha512-gOhV3P7ufE62QDGg1zVaTgCR+EtPv92k2nIhVcVKcLmxT1sUBsQGhnZj175j+MqRt4zLF7ic+sCYjfhxMxj7YQ==,
+      }
 
   tailwindcss@4.3.5:
     resolution:
@@ -8929,6 +9156,26 @@ packages:
         integrity: sha512-+QBBXBCvifc56fsbuxZQ6Sic3wqqc3WWaqxs58gvJrcOuN83HGTCwz3oS5phzU9LthRNE9VrJCFCLUgHeeFnfA==,
       }
     engines: { node: ">=18" }
+
+  uniwind@1.14.1:
+    resolution:
+      {
+        integrity: sha512-7Gs/V56sggDyPhfsrRt2mJgL/v22sGDU6tfEESrkfvb+/KL0y/jTXOM2tk5Op5TxQb8J5c5hAtbH5cELWmAiAg==,
+      }
+    hasBin: true
+    peerDependencies:
+      "@expo/metro-config": "*"
+      metro: "*"
+      metro-cache: "*"
+      metro-transform-worker: "*"
+      react: ">=19.0.0"
+      react-native: ">=0.81.0"
+      tailwindcss: ">=4"
+    peerDependenciesMeta:
+      "@expo/metro-config":
+        optional: true
+      metro-transform-worker:
+        optional: true
 
   unpipe@1.0.0:
     resolution:
@@ -10656,6 +10903,17 @@ snapshots:
       "@jridgewell/resolve-uri": 3.1.3
       "@jridgewell/sourcemap-codec": 1.6.0
 
+  "@lodev09/react-native-true-sheet@4.2.3(fddf740832ac1d88d81978e7c44a6f06)":
+    dependencies:
+      react: 19.3.0
+      react-native: 0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1)
+    optionalDependencies:
+      "@radix-ui/react-presence": 1.1.15(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      expo-router: 58.1.1(85c51af28a3160b0d4b3ea749242270a)
+      react-dom: 19.3.0(react@19.3.0)
+      react-native-reanimated: 4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+      react-native-worklets: 0.13.3(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
+
   "@noble/hashes@2.5.1": {}
 
   "@nolyfill/is-core-module@1.0.39": {}
@@ -11103,6 +11361,16 @@ snapshots:
 
   "@standard-schema/utils@0.3.0": {}
 
+  "@tailwindcss/node@4.3.3":
+    dependencies:
+      "@jridgewell/remapping": 2.3.5
+      enhanced-resolve: 5.27.3
+      jiti: 2.7.0
+      lightningcss: 1.30.1
+      magic-string: 0.30.21
+      source-map-js: 1.3.0
+      tailwindcss: 4.3.3
+
   "@tailwindcss/node@4.3.5":
     dependencies:
       "@jridgewell/remapping": 2.3.5
@@ -11113,41 +11381,92 @@ snapshots:
       source-map-js: 1.3.0
       tailwindcss: 4.3.5
 
+  "@tailwindcss/oxide-android-arm64@4.3.3":
+    optional: true
+
   "@tailwindcss/oxide-android-arm64@4.3.5":
+    optional: true
+
+  "@tailwindcss/oxide-darwin-arm64@4.3.3":
     optional: true
 
   "@tailwindcss/oxide-darwin-arm64@4.3.5":
     optional: true
 
+  "@tailwindcss/oxide-darwin-x64@4.3.3":
+    optional: true
+
   "@tailwindcss/oxide-darwin-x64@4.3.5":
+    optional: true
+
+  "@tailwindcss/oxide-freebsd-x64@4.3.3":
     optional: true
 
   "@tailwindcss/oxide-freebsd-x64@4.3.5":
     optional: true
 
+  "@tailwindcss/oxide-linux-arm-gnueabihf@4.3.3":
+    optional: true
+
   "@tailwindcss/oxide-linux-arm-gnueabihf@4.3.5":
+    optional: true
+
+  "@tailwindcss/oxide-linux-arm64-gnu@4.3.3":
     optional: true
 
   "@tailwindcss/oxide-linux-arm64-gnu@4.3.5":
     optional: true
 
+  "@tailwindcss/oxide-linux-arm64-musl@4.3.3":
+    optional: true
+
   "@tailwindcss/oxide-linux-arm64-musl@4.3.5":
+    optional: true
+
+  "@tailwindcss/oxide-linux-x64-gnu@4.3.3":
     optional: true
 
   "@tailwindcss/oxide-linux-x64-gnu@4.3.5":
     optional: true
 
+  "@tailwindcss/oxide-linux-x64-musl@4.3.3":
+    optional: true
+
   "@tailwindcss/oxide-linux-x64-musl@4.3.5":
+    optional: true
+
+  "@tailwindcss/oxide-wasm32-wasi@4.3.3":
     optional: true
 
   "@tailwindcss/oxide-wasm32-wasi@4.3.5":
     optional: true
 
+  "@tailwindcss/oxide-win32-arm64-msvc@4.3.3":
+    optional: true
+
   "@tailwindcss/oxide-win32-arm64-msvc@4.3.5":
+    optional: true
+
+  "@tailwindcss/oxide-win32-x64-msvc@4.3.3":
     optional: true
 
   "@tailwindcss/oxide-win32-x64-msvc@4.3.5":
     optional: true
+
+  "@tailwindcss/oxide@4.3.3":
+    optionalDependencies:
+      "@tailwindcss/oxide-android-arm64": 4.3.3
+      "@tailwindcss/oxide-darwin-arm64": 4.3.3
+      "@tailwindcss/oxide-darwin-x64": 4.3.3
+      "@tailwindcss/oxide-freebsd-x64": 4.3.3
+      "@tailwindcss/oxide-linux-arm-gnueabihf": 4.3.3
+      "@tailwindcss/oxide-linux-arm64-gnu": 4.3.3
+      "@tailwindcss/oxide-linux-arm64-musl": 4.3.3
+      "@tailwindcss/oxide-linux-x64-gnu": 4.3.3
+      "@tailwindcss/oxide-linux-x64-musl": 4.3.3
+      "@tailwindcss/oxide-wasm32-wasi": 4.3.3
+      "@tailwindcss/oxide-win32-arm64-msvc": 4.3.3
+      "@tailwindcss/oxide-win32-x64-msvc": 4.3.3
 
   "@tailwindcss/oxide@4.3.5":
     optionalDependencies:
@@ -12012,6 +12331,8 @@ snapshots:
       rrweb-cssom: 0.8.0
 
   csstype@3.2.4: {}
+
+  culori@4.0.2: {}
 
   data-urls@5.0.0:
     dependencies:
@@ -13144,6 +13465,22 @@ snapshots:
     dependencies:
       hermes-estree: 0.25.1
 
+  heroui-native@1.1.2(3fb384934e845450ac0e55a60d3be4a4):
+    dependencies:
+      react: 19.3.0
+      react-native: 0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1)
+      react-native-gesture-handler: 3.3.0(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+      react-native-reanimated: 4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+      react-native-safe-area-context: 5.11.1(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+      react-native-svg: 15.16.0(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+      react-native-worklets: 0.13.3(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
+      tailwind-merge: 3.7.3
+      tailwind-variants: 4.1.0
+    optionalDependencies:
+      "@lodev09/react-native-true-sheet": 4.2.3(fddf740832ac1d88d81978e7c44a6f06)
+      expo-blur: 58.0.7(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+      react-native-screens: 4.31.0(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+
   hosted-git-info@7.0.2:
     dependencies:
       lru-cache: 10.4.3
@@ -14021,6 +14358,10 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
+  magic-string@0.30.21:
+    dependencies:
+      "@jridgewell/sourcemap-codec": 1.6.0
+
   magic-string@1.5.0:
     dependencies:
       "@jridgewell/sourcemap-codec": 1.6.0
@@ -14426,12 +14767,6 @@ snapshots:
   nanoid@3.3.20: {}
 
   napi-postinstall@0.3.8: {}
-
-  nativewind@5.0.0-rc.2(react-native-css@4.0.0-rc.1(@expo/metro-config@58.0.28(expo@58.1.4)(supports-color@8.1.1)(typescript@6.0.3))(lightningcss@1.30.1)(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(tailwindcss@4.3.5):
-    dependencies:
-      react-native-css: 4.0.0-rc.1(@expo/metro-config@58.0.28(expo@58.1.4)(supports-color@8.1.1)(typescript@6.0.3))(lightningcss@1.30.1)(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
-      tailwindcss: 4.3.5
-      tailwindcss-safe-area: 1.4.0(tailwindcss@4.3.5)
 
   natural-compare@1.4.0: {}
 
@@ -14930,6 +15265,12 @@ snapshots:
 
   react-refresh@0.14.2: {}
 
+  react-test-renderer@19.3.0(react@19.3.0):
+    dependencies:
+      react: 19.3.0
+      react-is: 19.3.1
+      scheduler: 0.28.0
+
   react@19.3.0: {}
 
   reflect.getprototypeof@1.0.10:
@@ -15348,9 +15689,11 @@ snapshots:
       "@dual-bundle/import-meta-resolve": 4.2.1
       "@pkgr/core": 0.3.6
 
-  tailwindcss-safe-area@1.4.0(tailwindcss@4.3.5):
-    dependencies:
-      tailwindcss: 4.3.5
+  tailwind-merge@3.7.3: {}
+
+  tailwind-variants@4.1.0: {}
+
+  tailwindcss@4.3.3: {}
 
   tailwindcss@4.3.5: {}
 
@@ -15501,6 +15844,21 @@ snapshots:
   unicode-property-aliases-ecmascript@2.2.0: {}
 
   unicorn-magic@0.3.0: {}
+
+  uniwind@1.14.1(@expo/metro-config@58.0.28(expo@58.1.4)(supports-color@8.1.1)(typescript@6.0.3))(metro-cache@0.88.2(supports-color@8.1.1))(metro-transform-worker@0.88.2(supports-color@8.1.1))(metro@0.88.2(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(tailwindcss@4.3.5):
+    dependencies:
+      "@tailwindcss/node": 4.3.3
+      "@tailwindcss/oxide": 4.3.3
+      culori: 4.0.2
+      lightningcss: 1.30.1
+      metro: 0.88.2(supports-color@8.1.1)
+      metro-cache: 0.88.2(supports-color@8.1.1)
+      react: 19.3.0
+      react-native: 0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1)
+      tailwindcss: 4.3.5
+    optionalDependencies:
+      "@expo/metro-config": 58.0.28(expo@58.1.4)(supports-color@8.1.1)(typescript@6.0.3)
+      metro-transform-worker: 0.88.2(supports-color@8.1.1)
 
   unpipe@1.0.0: {}
 

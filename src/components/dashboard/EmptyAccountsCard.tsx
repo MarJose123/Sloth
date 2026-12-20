@@ -9,7 +9,8 @@
  *  of this license document, but changing it is not allowed.
  */
 
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { Button } from "heroui-native/button";
 import { useColors } from "@/theme/ThemeContext";
 
 export function EmptyAccountsCard({
@@ -42,9 +43,10 @@ export function EmptyAccountsCard({
         account to start tracking your balance and spending — everything stays
         on this device.
       </Text>
-      <Pressable
+      <Button
         onPress={onAddAccount}
-        className="rounded-2xl px-5 py-3.5 active:opacity-80"
+        variant="ghost"
+        className="rounded-2xl px-5 py-3.5"
         style={{ backgroundColor: colors.brassButton }}
       >
         <Text
@@ -53,7 +55,7 @@ export function EmptyAccountsCard({
         >
           + Add your first account
         </Text>
-      </Pressable>
+      </Button>
     </View>
   );
 }

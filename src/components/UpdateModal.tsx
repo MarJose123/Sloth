@@ -10,8 +10,6 @@
  */
 
 import {
-  Modal,
-  Pressable,
   Text,
   View,
   ScrollView,
@@ -20,6 +18,8 @@ import {
   Platform,
 } from "react-native";
 import { useState } from "react";
+import { Dialog } from "heroui-native/dialog";
+import { Button } from "heroui-native/button";
 import { UpdateInfo } from "@/lib/updateService";
 import { useColors } from "@/theme/ThemeContext";
 
@@ -61,12 +61,15 @@ export function UpdateModal({
   const isLoading = isDownloading || isInstalling;
 
   return (
-    <Modal visible={isVisible} transparent animationType="fade">
-      <View
-        className="flex-1 items-center justify-center"
-        style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
-      >
-        <View
+    <Dialog
+      isOpen={isVisible}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) onDismiss();
+      }}
+    >
+      <Dialog.Portal unstable_accessibilityContainerViewIsModal>
+        <Dialog.Overlay />
+        <Dialog.Content
           className="w-5/6 max-w-sm overflow-hidden rounded-2xl"
           style={{ backgroundColor: colors.surfaceCard }}
         >
@@ -77,18 +80,18 @@ export function UpdateModal({
             scrollEnabled={showDetails}
           >
             {/* Header */}
-            <Text
+            <Dialog.Title
               className="mb-2 text-center font-fraunces-medium text-xl"
               style={{ color: colors.textPrimary }}
             >
               Update Available
-            </Text>
-            <Text
+            </Dialog.Title>
+            <Dialog.Description
               className="mb-6 text-center text-sm font-semibold"
               style={{ color: colors.brassText }}
             >
               Version {updateInfo.version} (Build {updateInfo.build})
-            </Text>
+            </Dialog.Description>
 
             {/* Release Notes Preview */}
             {!showDetails && (
@@ -106,17 +109,14 @@ export function UpdateModal({
                   </Text>
                 </View>
 
-                <Pressable
-                  onPress={() => setShowDetails(true)}
-                  className="mb-4"
-                >
-                  <Text
+                <Button onPress={() => setShowDetails(true)} className="mb-4">
+                  <Button.Label
                     className="text-center text-xs underline"
                     style={{ color: colors.brassText }}
                   >
                     Read full notes
-                  </Text>
-                </Pressable>
+                  </Button.Label>
+                </Button>
               </>
             )}
 
@@ -227,23 +227,23 @@ export function UpdateModal({
               borderColor: colors.hairline,
             }}
           >
-            <Pressable
+            <Button
               onPress={onDismiss}
               className="flex-1 rounded-lg border px-4 py-3"
               style={{
                 borderColor: colors.hairline,
               }}
-              disabled={isLoading}
+              isDisabled={isLoading}
             >
-              <Text
+              <Button.Label
                 className="text-center text-sm font-semibold"
                 style={{ color: colors.textSecondary }}
               >
                 Later
-              </Text>
-            </Pressable>
+              </Button.Label>
+            </Button>
 
-            <Pressable
+            <Button
               onPress={isDownloading ? undefined : onDownload || onInstall}
               className="flex-1 flex-row items-center justify-center gap-2 rounded-lg px-4 py-3"
               style={{
@@ -251,12 +251,12 @@ export function UpdateModal({
                   ? `${colors.brassButton}80`
                   : colors.brassButton,
               }}
-              disabled={isLoading}
+              isDisabled={isLoading}
             >
               {isLoading && (
                 <ActivityIndicator size="small" color={colors.buttonLabel} />
               )}
-              <Text
+              <Button.Label
                 className="text-center text-sm font-semibold"
                 style={{ color: colors.buttonLabel }}
               >
@@ -265,11 +265,11 @@ export function UpdateModal({
                   : isDownloading
                     ? "Downloading..."
                     : "Update Now"}
-              </Text>
-            </Pressable>
+              </Button.Label>
+            </Button>
           </View>
-        </View>
-      </View>
-    </Modal>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog>
   );
 }

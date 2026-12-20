@@ -20,11 +20,54 @@
 import { act, create } from "react-test-renderer";
 import { DonateQRModal } from "@/components/modals/DonateQRModal";
 
-// Mock nativewind
-jest.mock("nativewind", () => ({
-  VariableContextProvider: ({ children }: { children: React.ReactNode }) =>
-    children,
-}));
+jest.mock("heroui-native/dialog", () => {
+  const React = require("react");
+  const { Pressable, Text, View } = require("react-native");
+  const DialogContext = React.createContext(undefined);
+  const Dialog = function Dialog({ isOpen, onOpenChange, children }: any) {
+    return isOpen
+      ? React.createElement(
+          DialogContext.Provider,
+          { value: onOpenChange },
+          children,
+        )
+      : null;
+  };
+  Dialog.Portal = function DialogPortal({ children }: any) {
+    return React.createElement(React.Fragment, null, children);
+  };
+  Dialog.Overlay = function DialogOverlay() {
+    return null;
+  };
+  Dialog.Content = function DialogContent({ children, ...props }: any) {
+    return React.createElement(View, props, children);
+  };
+  Dialog.Title = function DialogTitle({ children, ...props }: any) {
+    return React.createElement(Text, props, children);
+  };
+  Dialog.Description = function DialogDescription({ children, ...props }: any) {
+    return React.createElement(Text, props, children);
+  };
+  Dialog.Close = function DialogClose({ children, ...props }: any) {
+    const onOpenChange = React.useContext(DialogContext);
+    return React.createElement(
+      Pressable,
+      { ...props, onPress: () => onOpenChange?.(false) },
+      children,
+    );
+  };
+  return { Dialog };
+});
+
+jest.mock("heroui-native/button", () => {
+  const React = require("react");
+  const { Pressable, Text } = require("react-native");
+  const Button = function Button({ children, ...props }: any) {
+    return React.createElement(Pressable, props, children);
+  };
+  Button.Label = Text;
+  return { Button };
+});
 
 // Mock ThemeContext
 jest.mock("@/theme/ThemeContext", () => {
@@ -165,9 +208,11 @@ describe("DonateQRModal", () => {
   it("calls onClose when close button is pressed", () => {
     const onClose = jest.fn();
     const { root } = render(<DonateQRModal visible={true} onClose={onClose} />);
-    // Find the close button Pressable
-    const pressables = root.findAllByProps({ onPress: onClose });
-    expect(pressables.length).toBeGreaterThanOrEqual(1);
+    const closeButton = root.findByProps({
+      accessibilityLabel: "Close donation dialog",
+    });
+    act(() => closeButton.props.onPress());
+    expect(onClose).toHaveBeenCalled();
   });
 
   it("copies the resolved file:// asset and saves it to the photo library", async () => {
@@ -175,12 +220,7 @@ describe("DonateQRModal", () => {
     const onClose = jest.fn();
     const { root } = render(<DonateQRModal visible={true} onClose={onClose} />);
 
-    // Find the "Save to Photos" pressable (the one whose onPress is not onClose)
-    const savePressable = root.findAll(
-      (node) =>
-        typeof node.props.onPress === "function" &&
-        node.props.onPress !== onClose,
-    )[0];
+    const savePressable = root.findByProps({ testID: "donate-save-button" });
     expect(savePressable).toBeDefined();
 
     await act(async () => {

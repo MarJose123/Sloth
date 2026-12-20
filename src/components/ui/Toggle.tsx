@@ -16,23 +16,22 @@ interface ToggleProps {
   value: boolean;
   onValueChange: (next: boolean) => void;
   disabled?: boolean;
+  accessibilityLabel?: string;
 }
 
-/**
- * A minimal two-state toggle that matches the Sloth design system.
- * Uses dynamic className for colour switching — no hook needed.
- * Thumb position and borderWidth remain as inline styles (layout concerns).
- */
 export function Toggle({
   value,
   onValueChange,
   disabled = false,
+  accessibilityLabel,
 }: ToggleProps) {
   const colors = useColors();
   return (
     <Pressable
       onPress={() => !disabled && onValueChange(!value)}
+      hitSlop={10}
       accessibilityRole="switch"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked: value, disabled }}
       style={{
         width: 40,

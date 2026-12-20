@@ -18,7 +18,9 @@
  * each form's own balance field; it is passed in only to render the summary.
  */
 
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Text, View } from "react-native";
+import { Button } from "heroui-native/button";
+import { Input } from "heroui-native/input";
 import {
   Controller,
   useWatch,
@@ -68,7 +70,7 @@ export function TimeDepositFields({
           name="interestRate"
           render={({ field: { onChange, onBlur, value } }) => (
             <View className="flex-row items-center">
-              <TextInput
+              <Input
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
@@ -95,7 +97,7 @@ export function TimeDepositFields({
           name="placementTerm"
           render={({ field: { onChange, onBlur, value } }) => (
             <View className="flex-row items-center">
-              <TextInput
+              <Input
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
@@ -125,7 +127,8 @@ export function TimeDepositFields({
               {TIME_DEPOSIT_PAYOUT_OPTIONS.map((option) => {
                 const active = value === option.value;
                 return (
-                  <Pressable
+                  <Button
+                    variant="ghost"
                     key={option.value}
                     onPress={() => onChange(option.value)}
                     className="rounded-lg border px-3 py-2 active:opacity-80"
@@ -146,7 +149,7 @@ export function TimeDepositFields({
                     >
                       {option.label}
                     </Text>
-                  </Pressable>
+                  </Button>
                 );
               })}
             </View>
@@ -159,7 +162,7 @@ export function TimeDepositFields({
           control={control}
           name="note"
           render={({ field: { onChange, onBlur, value } }) => (
-            <TextInput
+            <Input
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}

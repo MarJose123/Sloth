@@ -14,12 +14,12 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   Text,
-  TextInput,
   View,
 } from "react-native";
+import { Button } from "heroui-native/button";
+import { Input } from "heroui-native/input";
 import { router, useLocalSearchParams } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import * as DocumentPicker from "expo-document-picker";
@@ -120,7 +120,8 @@ function LogoGridItem({
 }) {
   const c = useColors();
   return (
-    <Pressable
+    <Button
+      variant="ghost"
       onPress={onPress}
       className="active:opacity-70"
       style={{ width: "30%" }}
@@ -147,7 +148,7 @@ function LogoGridItem({
           {name}
         </Text>
       </View>
-    </Pressable>
+    </Button>
   );
 }
 
@@ -399,7 +400,8 @@ export default function EditAccountScreen() {
           <Animated.View entering={FadeInDown.duration(450)}>
             {/* ── Header ── */}
             <View className="mb-8 flex-row items-center justify-between">
-              <Pressable
+              <Button
+                variant="ghost"
                 onPress={() => router.back()}
                 className="active:opacity-60"
               >
@@ -409,16 +411,17 @@ export default function EditAccountScreen() {
                 >
                   Cancel
                 </Text>
-              </Pressable>
+              </Button>
               <Text
                 className="font-fraunces-medium text-[20px]"
                 style={{ color: c.textPrimary }}
               >
                 Edit account
               </Text>
-              <Pressable
-                onPress={handleSave}
-                disabled={isSaving}
+              <Button
+                variant="ghost"
+                onPress={() => void handleSave()}
+                isDisabled={isSaving}
                 className="active:opacity-60"
               >
                 <Text
@@ -427,7 +430,7 @@ export default function EditAccountScreen() {
                 >
                   Save
                 </Text>
-              </Pressable>
+              </Button>
             </View>
           </Animated.View>
 
@@ -437,7 +440,7 @@ export default function EditAccountScreen() {
               control={control}
               name="name"
               render={({ field: { onChange, onBlur, value } }) => (
-                <TextInput
+                <Input
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
@@ -465,7 +468,8 @@ export default function EditAccountScreen() {
             {ACCOUNT_TYPES.map(({ type, label, icon }) => {
               const active = selectedType === type;
               return (
-                <Pressable
+                <Button
+                  variant="ghost"
                   key={type}
                   onPress={() => setSelectedType(type)}
                   className="flex-1 basis-[45%] flex-col gap-2 rounded-[13px] border p-3.5 active:opacity-80"
@@ -489,7 +493,7 @@ export default function EditAccountScreen() {
                   >
                     {label}
                   </Text>
-                </Pressable>
+                </Button>
               );
             })}
           </View>
@@ -550,7 +554,8 @@ export default function EditAccountScreen() {
             {BADGE_MODES.map((mode) => {
               const active = badgeMode === mode.key;
               return (
-                <Pressable
+                <Button
+                  variant="ghost"
                   key={mode.key}
                   onPress={() => handleBadgeModeChange(mode.key)}
                   className="flex-1 flex-row items-center justify-center gap-1.5 rounded-lg px-2 py-2 active:opacity-80"
@@ -571,7 +576,7 @@ export default function EditAccountScreen() {
                   >
                     {mode.label}
                   </Text>
-                </Pressable>
+                </Button>
               );
             })}
           </View>
@@ -622,7 +627,8 @@ export default function EditAccountScreen() {
                     />
                   </View>
                   <View className="flex-row gap-2">
-                    <Pressable
+                    <Button
+                      variant="ghost"
                       onPress={handleCropToSquare}
                       className="rounded-lg px-4 py-2 active:opacity-70"
                       style={{ backgroundColor: c.surfaceElevated }}
@@ -633,8 +639,9 @@ export default function EditAccountScreen() {
                       >
                         Crop to square
                       </Text>
-                    </Pressable>
-                    <Pressable
+                    </Button>
+                    <Button
+                      variant="ghost"
                       onPress={handlePickImage}
                       className="rounded-lg px-4 py-2 active:opacity-70"
                       style={{ backgroundColor: c.surfaceElevated }}
@@ -645,11 +652,12 @@ export default function EditAccountScreen() {
                       >
                         Change image
                       </Text>
-                    </Pressable>
+                    </Button>
                   </View>
                 </View>
               ) : (
-                <Pressable
+                <Button
+                  variant="ghost"
                   onPress={handlePickImage}
                   className="w-full items-center gap-2 rounded-2xl border-2 border-dashed py-8 active:opacity-70"
                   style={{ borderColor: c.hairline }}
@@ -667,7 +675,7 @@ export default function EditAccountScreen() {
                   >
                     PNG, JPG, WEBP
                   </Text>
-                </Pressable>
+                </Button>
               )}
             </View>
           )}
@@ -675,9 +683,10 @@ export default function EditAccountScreen() {
           <View className="mb-8" />
 
           {/* ── Save button ── */}
-          <Pressable
-            onPress={handleSave}
-            disabled={isSaving}
+          <Button
+            variant="ghost"
+            onPress={() => void handleSave()}
+            isDisabled={isSaving}
             className="rounded-2xl py-4 active:opacity-80"
             style={{
               opacity: isSaving ? 0.6 : 1,
@@ -690,7 +699,7 @@ export default function EditAccountScreen() {
             >
               {isSaving ? "Saving\u2026" : "Save changes"}
             </Text>
-          </Pressable>
+          </Button>
         </ScrollView>
       </KeyboardAvoidingView>
     </View>

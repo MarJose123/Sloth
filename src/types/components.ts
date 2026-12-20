@@ -11,10 +11,10 @@
 
 /** Component prop types. */
 
-import type { StyleSheet } from "react-native";
+import type { StyleProp, ViewStyle } from "react-native";
 
 export interface TabIconProps {
   size?: number;
   color: string;
-  style?: StyleSheet.NamedStyles<any>;
+  style?: StyleProp<ViewStyle>;
 }
