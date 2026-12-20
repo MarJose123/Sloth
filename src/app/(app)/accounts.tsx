@@ -286,6 +286,7 @@ export default function AccountsScreen() {
               style={{
                 backgroundColor: colors.surfaceCard,
                 borderColor: colors.hairline,
+                maxHeight: 120,
               }}
             >
               <Text
@@ -295,7 +296,9 @@ export default function AccountsScreen() {
                 Net worth
               </Text>
               <Text
-                className="mt-1 font-fraunces-medium text-[34px] leading-10"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                className="mt-1 font-fraunces-medium text-[34px] leading-0.5"
                 style={{
                   color: netWorthCents < 0 ? colors.rust : colors.textPrimary,
                 }}

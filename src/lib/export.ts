@@ -9,21 +9,64 @@
  *  of this license document, but changing it is not allowed.
  */
 
-import { Paths, File } from "expo-file-system";
+import { File, Paths } from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
+import * as IntentLauncher from "expo-intent-launcher";
+import { parseDateToEpochMs, formatLocalDate } from "@/lib/date";
 import type { TransactionLedgerItem } from "@/types";
+import { Platform, Share } from "react-native";
 
 /**
- * Exports a list of transactions as a CSV file and triggers the OS share
- * sheet so the user can save or send the file.
+ * Exports a CSV file and asks the user to choose where to share it (iOS) or
+ * save it (Android).
  *
  * The export is entirely local — no data ever leaves the device except
- * through the user's explicit share action.
+ * through the user's explicit share or save action.
  *
  * @param transactions — Array of transaction ledger items to export.
  * @param accountLabel — Optional label included in the filename (e.g. "Checking").
  * @param dateRangeLabel — Optional date range label for the filename (e.g. "2024-01").
- * @returns The file URI of the exported CSV.
+ * @returns The file URI of the exported CSV, or null if sharing/saving was cancelled.
  */
+
+export interface ExportDateRange {
+  start?: number;
+  end?: number;
+}
+
+export function getExportDateRange(
+  startDate: string,
+  endDate: string,
+): ExportDateRange | undefined {
+  const start = parseExportDate(startDate);
+  const endDay = parseExportDate(endDate);
+
+  if (start !== undefined && endDay !== undefined && start > endDay) {
+    throw new Error("Start date must be on or before end date.");
+  }
+
+  if (start === undefined && endDay === undefined) return undefined;
+
+  const range: ExportDateRange = {};
+  if (start !== undefined) range.start = start;
+  if (endDay !== undefined) {
+    const end = new Date(endDay);
+    end.setDate(end.getDate() + 1);
+    range.end = end.getTime();
+  }
+  return range;
+}
+
+function parseExportDate(value: string): number | undefined {
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    throw new Error("Enter dates using YYYY-MM-DD.");
+  }
+  const timestamp = parseDateToEpochMs(trimmed);
+  if (timestamp === null) throw new Error("Enter a valid calendar date.");
+  return timestamp;
+}
 
 // ─── RFC 4180 field escaping ──────────────────────────────────────────────────
 
@@ -50,7 +93,9 @@ function escapeCsvField(value: string | number | null | undefined): string {
  * Builds a complete CSV string from transaction data.
  * Columns: Date, Merchant, Category, Account, Amount, Note, Source.
  */
-function buildCsvContent(transactions: TransactionLedgerItem[]): string {
+export function buildCsvContent(
+  transactions: readonly TransactionLedgerItem[],
+): string {
   const header = [
     "Date",
     "Merchant",
@@ -62,8 +107,8 @@ function buildCsvContent(transactions: TransactionLedgerItem[]): string {
   ];
 
   const rows = transactions.map((tx) => {
-    const date = new Date(tx.occurredAt).toISOString().slice(0, 10);
-    const amount = (tx.amountCents / 100).toFixed(2);
+    const date = formatLocalDate(new Date(tx.occurredAt));
+    const amount = formatCentsForCsv(tx.amountCents);
 
     return [
       escapeCsvField(date),
@@ -76,18 +121,33 @@ function buildCsvContent(transactions: TransactionLedgerItem[]): string {
     ].join(",");
   });
 
-  return [header.join(","), ...rows].join("\n");
+  return [header.join(","), ...rows].join("\r\n");
 }
 
 /**
  * Generates a filename for the export.
  * Format: Sloth_export_{accountLabel}_{dateLabel}.csv
  */
-function buildFilename(accountLabel?: string, dateRangeLabel?: string): string {
+export function buildExportFilename(
+  accountLabel?: string,
+  dateRangeLabel?: string,
+): string {
   const parts = ["Sloth_export"];
-  if (accountLabel) parts.push(accountLabel.replace(/\s+/g, "_"));
-  if (dateRangeLabel) parts.push(dateRangeLabel.replace(/\s+/g, "_"));
+  const accountPart = sanitizeFilenamePart(accountLabel);
+  const datePart = sanitizeFilenamePart(dateRangeLabel);
+  if (accountPart) parts.push(accountPart);
+  if (datePart) parts.push(datePart);
   return `${parts.join("_")}.csv`;
+}
+
+function sanitizeFilenamePart(value?: string): string {
+  return (value ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9_-]+/g, "_")
+    .replace(/_+/g, "_")
+    .replace(/^[_-]+|[_-]+$/g, "")
+    .slice(0, 48);
 }
 
 // ─── public API ───────────────────────────────────────────────────────────────
@@ -96,24 +156,40 @@ export async function exportTransactionsToCsv(
   transactions: TransactionLedgerItem[],
   accountLabel?: string,
   dateRangeLabel?: string,
-): Promise<string> {
+): Promise<string | null> {
   const csvContent = buildCsvContent(transactions);
-  const filename = buildFilename(accountLabel, dateRangeLabel);
+  const filename = buildExportFilename(accountLabel, dateRangeLabel);
   const cacheDir = Paths.cache;
   const file = new File(cacheDir, filename);
 
   await file.write(csvContent);
 
-  // Trigger share via React Native's Share API
-  const { Share } = await import("react-native");
-  await Share.share(
-    {
-      url: file.uri,
-      message: csvContent.slice(0, 500),
-      title: filename,
-    },
-    { dialogTitle: "Export transactions" },
-  );
+  if (Platform.OS === "android") {
+    const result = await IntentLauncher.startActivityAsync(
+      "android.intent.action.CREATE_DOCUMENT",
+      {
+        type: "text/csv",
+        category: "android.intent.category.OPENABLE",
+        extra: { "android.intent.extra.TITLE": filename },
+      },
+    );
+    if (
+      result.resultCode !== IntentLauncher.ResultCode.Success ||
+      !result.data
+    ) {
+      return null;
+    }
+    await FileSystem.writeAsStringAsync(result.data, csvContent);
+    return result.data;
+  } else if (Platform.OS === "ios") {
+    const result = await Share.share(
+      { url: file.uri, title: "Export transactions" },
+      { subject: "Sloth transaction export" },
+    );
+    if (result.action === Share.dismissedAction) return null;
+  } else {
+    throw new Error("File sharing is not supported on this platform.");
+  }
 
   return file.uri;
 }
@@ -123,5 +199,11 @@ export async function exportTransactionsToCsv(
  * e.g. -1840 → "-18.40", 150000 → "1500.00"
  */
 export function formatCentsForCsv(cents: number): string {
-  return (cents / 100).toFixed(2);
+  if (!Number.isSafeInteger(cents)) {
+    throw new Error("Transaction amount must be safe integer cents.");
+  }
+  const absoluteCents = Math.abs(cents);
+  const whole = Math.floor(absoluteCents / 100);
+  const fraction = String(absoluteCents % 100).padStart(2, "0");
+  return `${cents < 0 ? "-" : ""}${whole}.${fraction}`;
 }

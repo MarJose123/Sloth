@@ -201,6 +201,20 @@ export default function RootLayout() {
                     }}
                   />
                   <Stack.Screen
+                    name="export"
+                    options={{
+                      animation: "slide_from_right",
+                      animationDuration: 300,
+                    }}
+                  />
+                  <Stack.Screen
+                    name="backup"
+                    options={{
+                      animation: "slide_from_right",
+                      animationDuration: 300,
+                    }}
+                  />
+                  <Stack.Screen
                     name="lock"
                     options={{
                       animation: "slide_from_right",

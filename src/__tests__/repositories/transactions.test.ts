@@ -24,6 +24,7 @@ import {
   insertTransactionsAtomically,
   listRecentTransactions,
   listAllTransactions,
+  listTransactionsForExport,
 } from "@/lib/db/repositories/transactions";
 
 beforeEach(() => {
@@ -370,6 +371,59 @@ describe("listAllTransactions", () => {
 
     const txs = await listAllTransactions();
     expect(txs[0].note).toBe("My note");
+  });
+});
+
+describe("listTransactionsForExport", () => {
+  it("returns an empty result without adding a display limit", async () => {
+    mockDbInstance.execute.mockResolvedValue({ rows: [] });
+
+    await expect(listTransactionsForExport()).resolves.toEqual([]);
+    const sql = mockDbInstance.execute.mock.calls[0][0] as string;
+    expect(sql).not.toMatch(/\bLIMIT\b/i);
+  });
+
+  it("combines the account filter with inclusive-start and exclusive-end bounds", async () => {
+    mockDbInstance.execute.mockResolvedValue({ rows: [] });
+
+    await listTransactionsForExport("acc-1", {
+      start: 1704067200000,
+      end: 1704153600000,
+    });
+
+    const [sql, params] = mockDbInstance.execute.mock.calls[0] as [
+      string,
+      (string | number)[],
+    ];
+    expect(sql).toContain("t.account_id = ?");
+    expect(sql).toContain("t.occurred_at >= ?");
+    expect(sql).toContain("t.occurred_at < ?");
+    expect(params).toEqual(["acc-1", 1704067200000, 1704153600000]);
+  });
+
+  it("returns every row when the result contains more than 500 transactions", async () => {
+    mockDbInstance.execute.mockResolvedValue({
+      rows: Array.from({ length: 650 }, (_, index) => ({
+        id: `tx-${index}`,
+        merchant: `Merchant ${index}`,
+        amount_cents: -100,
+        occurred_at: 1700000000000 + index,
+        created_at: 1700000000000 + index,
+        account_id: "acc-1",
+        account_name: "Wallet",
+        category_name: "Food",
+        category_icon: "🍽",
+        category_kind: "expense",
+        note: null,
+        source: "manual",
+      })),
+    });
+
+    const transactions = await listTransactionsForExport();
+
+    expect(transactions).toHaveLength(650);
+    expect(transactions[649].id).toBe("tx-649");
+    expect(mockDbInstance.execute.mock.calls[0][0]).not.toMatch(/\bLIMIT\b/i);
   });
 });
 

@@ -180,6 +180,62 @@ export async function listAllTransactions(
   }));
 }
 
+/** Full transaction ledger for exports; unlike the on-screen list, this has no row limit. */
+export async function listTransactionsForExport(
+  accountId?: string,
+  range?: { start?: number; end?: number },
+): Promise<TransactionLedgerItem[]> {
+  const db = await getDb();
+  const params: (string | number)[] = [];
+  const conditions: string[] = [];
+
+  if (accountId) {
+    conditions.push("t.account_id = ?");
+    params.push(accountId);
+  }
+  if (range?.start !== undefined) {
+    conditions.push("t.occurred_at >= ?");
+    params.push(range.start);
+  }
+  if (range?.end !== undefined) {
+    conditions.push("t.occurred_at < ?");
+    params.push(range.end);
+  }
+
+  const whereClause =
+    conditions.length > 0 ? "WHERE " + conditions.join(" AND ") : "";
+  const { rows } = await db.execute(
+    `SELECT t.id, t.merchant, t.amount_cents, t.occurred_at, t.created_at, t.account_id,
+            a.name AS account_name,
+            c.name AS category_name,
+            c.icon AS category_icon,
+            c.kind AS category_kind,
+            t.note,
+            t.source
+     FROM transactions t
+     JOIN accounts a ON a.id = t.account_id
+     LEFT JOIN categories c ON c.id = t.category_id
+     ${whereClause}
+     ORDER BY t.occurred_at DESC, t.created_at DESC;`,
+    params,
+  );
+
+  return (rows as unknown as TransactionLedgerRow[]).map((row) => ({
+    id: row.id,
+    merchant: row.merchant,
+    amountCents: Number(row.amount_cents),
+    occurredAt: Number(row.occurred_at),
+    createdAt: Number(row.created_at),
+    accountId: row.account_id,
+    accountName: row.account_name,
+    categoryName: row.category_name ?? null,
+    categoryIcon: row.category_icon ?? null,
+    categoryKind: row.category_kind ?? null,
+    note: row.note ?? null,
+    source: row.source,
+  }));
+}
+
 /**
  * Inserts a manually-entered transaction and returns the new row's id.
  * The source column is always set to 'manual' by this function.
