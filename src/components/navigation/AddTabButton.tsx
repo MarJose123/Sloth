@@ -9,13 +9,8 @@
  *  of this license document, but changing it is not allowed.
  */
 
-import {
-  Pressable,
-  View,
-  type PressableProps,
-  type ViewStyle,
-  type StyleProp,
-} from "react-native";
+import { View } from "react-native";
+import { Button } from "heroui-native/button";
 import { PlusIcon } from "@/components/navigation/icons";
 import { useColors } from "@/theme/ThemeContext";
 
@@ -23,7 +18,7 @@ import { useColors } from "@/theme/ThemeContext";
  * Tab-bar FAB button. Renders a brass circle with a + icon.
  * Colours react to the active theme via useColors().
  */
-export function AddTabButton(props: PressableProps) {
+export function AddTabButton({ onPress }: { onPress: () => void }) {
   const colors = useColors();
 
   return (
@@ -34,8 +29,11 @@ export function AddTabButton(props: PressableProps) {
         justifyContent: "center",
       }}
     >
-      <Pressable
-        {...props}
+      <Button
+        onPress={onPress}
+        variant="ghost"
+        isIconOnly
+        accessibilityLabel="Add"
         className="active:opacity-80"
         style={[
           {
@@ -53,11 +51,10 @@ export function AddTabButton(props: PressableProps) {
             shadowRadius: 24,
             elevation: 10,
           },
-          props.style as StyleProp<ViewStyle>,
         ]}
       >
         <PlusIcon size={26} color={colors.buttonLabel} />
-      </Pressable>
+      </Button>
     </View>
   );
 }

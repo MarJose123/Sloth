@@ -12,13 +12,13 @@
 import { useCallback, useRef, useState } from "react";
 import {
   Alert,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { Button } from "heroui-native/button";
 import { router } from "expo-router";
 import Animated, {
   FadeInDown,
@@ -319,9 +319,10 @@ export default function TransactionsScreen() {
             >
               Transactions
             </Text>
-            <Pressable
+            <Button
               onPress={() => router.push("/add-transaction")}
-              className="active:opacity-60"
+              variant="ghost"
+              className="min-h-11 justify-center"
             >
               <Text
                 className="font-manrope-bold text-[14.5px] "
@@ -329,7 +330,7 @@ export default function TransactionsScreen() {
               >
                 + Add
               </Text>
-            </Pressable>
+            </Button>
           </View>
         </Animated.View>
 
@@ -345,11 +346,14 @@ export default function TransactionsScreen() {
         {/* ── Date range filter ── */}
         <View className="mb-4 mt-0.5 flex-row items-center justify-between">
           <View className="flex-row items-center gap-0.5">
-            <Pressable
+            <Button
               onPress={() =>
                 setSelectedRange(monthRange(shiftMonth(anchorDate, -1)))
               }
-              className="h-8 w-8 items-center justify-center rounded-full active:opacity-60"
+              variant="ghost"
+              isIconOnly
+              accessibilityLabel="Previous month"
+              className="h-11 w-11 items-center justify-center rounded-full p-0"
               style={{ backgroundColor: colors.surfaceElevated }}
             >
               <Text
@@ -358,11 +362,12 @@ export default function TransactionsScreen() {
               >
                 {"\u2039"}
               </Text>
-            </Pressable>
+            </Button>
 
-            <Pressable
+            <Button
               onPress={() => setSelectedRange(monthRange(new Date()))}
-              className="active:opacity-60"
+              variant="ghost"
+              className="min-h-11 justify-center"
             >
               <Text
                 className="min-w-[100px] text-center font-fraunces-medium text-[16px] "
@@ -370,13 +375,16 @@ export default function TransactionsScreen() {
               >
                 {selectedRange ? formatMonthLabel(anchorDate) : "All time"}
               </Text>
-            </Pressable>
+            </Button>
 
-            <Pressable
+            <Button
               onPress={() =>
                 setSelectedRange(monthRange(shiftMonth(anchorDate, 1)))
               }
-              className="h-8 w-8 items-center justify-center rounded-full active:opacity-60"
+              variant="ghost"
+              isIconOnly
+              accessibilityLabel="Next month"
+              className="h-11 w-11 items-center justify-center rounded-full p-0"
               style={{ backgroundColor: colors.surfaceElevated }}
             >
               <Text
@@ -385,13 +393,14 @@ export default function TransactionsScreen() {
               >
                 {"\u203A"}
               </Text>
-            </Pressable>
+            </Button>
           </View>
 
           {selectedRange ? (
-            <Pressable
+            <Button
               onPress={() => setSelectedRange(null)}
-              className="rounded-full px-3 py-1 active:opacity-60"
+              variant="ghost"
+              className="min-h-11 justify-center rounded-full px-3 py-1"
               style={{ backgroundColor: colors.surfaceElevated }}
             >
               <Text
@@ -400,11 +409,12 @@ export default function TransactionsScreen() {
               >
                 All time
               </Text>
-            </Pressable>
+            </Button>
           ) : (
-            <Pressable
+            <Button
               onPress={() => setSelectedRange(monthRange(new Date()))}
-              className="rounded-full px-3 py-1 active:opacity-60"
+              variant="ghost"
+              className="min-h-11 justify-center rounded-full px-3 py-1"
               style={{ backgroundColor: colors.surfaceElevated }}
             >
               <Text
@@ -413,7 +423,7 @@ export default function TransactionsScreen() {
               >
                 This month
               </Text>
-            </Pressable>
+            </Button>
           )}
         </View>
 
@@ -450,9 +460,10 @@ export default function TransactionsScreen() {
               Tap Add to record your first transaction, scan a receipt, or
               import from a CSV file.
             </Text>
-            <Pressable
+            <Button
               onPress={() => router.push("/add-transaction")}
-              className="rounded-2xl  px-6 py-3.5 active:opacity-80"
+              variant="ghost"
+              className="rounded-2xl px-6 py-3.5"
               style={{
                 backgroundColor: colors.brassButton,
               }}
@@ -463,7 +474,7 @@ export default function TransactionsScreen() {
               >
                 Add transaction
               </Text>
-            </Pressable>
+            </Button>
           </View>
         )}
 

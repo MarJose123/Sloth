@@ -12,13 +12,13 @@
 import { useCallback } from "react";
 import {
   Image,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { Button } from "heroui-native/button";
 import { router } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { documentDirectory } from "expo-file-system/legacy";
@@ -78,9 +78,11 @@ function AccountCard({ account }: { account: AccountWithBalance }) {
   };
 
   return (
-    <Pressable
+    <Button
       onPress={handleEdit}
-      className="mb-3 flex-row items-center gap-3 rounded-2xl border p-4 active:opacity-80"
+      variant="ghost"
+      accessibilityLabel={`Edit ${account.name}`}
+      className="mb-3 h-auto self-stretch flex-row items-center gap-3 rounded-2xl border p-4"
       style={{
         backgroundColor: colors.surfaceCard,
         borderColor: colors.hairline,
@@ -146,7 +148,7 @@ function AccountCard({ account }: { account: AccountWithBalance }) {
       >
         {amountsHidden ? HIDDEN_AMOUNT : formatCurrency(account.balanceCents)}
       </Text>
-    </Pressable>
+    </Button>
   );
 }
 
@@ -214,9 +216,10 @@ export default function AccountsScreen() {
             >
               Accounts
             </Text>
-            <Pressable
+            <Button
               onPress={() => router.push("/add-account")}
-              className="active:opacity-60"
+              variant="ghost"
+              className="min-h-11 justify-center"
             >
               <Text
                 className="font-manrope-bold text-[14.5px]"
@@ -224,7 +227,7 @@ export default function AccountsScreen() {
               >
                 + Add
               </Text>
-            </Pressable>
+            </Button>
           </View>
         </Animated.View>
 
@@ -262,9 +265,10 @@ export default function AccountsScreen() {
                 "Add your first account — wallet, savings, credits, investment, loan, or time deposit — to start tracking your money."
               }
             </Text>
-            <Pressable
+            <Button
               onPress={() => router.push("/add-account")}
-              className="rounded-2xl px-6 py-3.5 active:opacity-80"
+              variant="ghost"
+              className="rounded-2xl px-6 py-3.5"
               style={{ backgroundColor: colors.brassButton }}
             >
               <Text
@@ -273,7 +277,7 @@ export default function AccountsScreen() {
               >
                 Add account
               </Text>
-            </Pressable>
+            </Button>
           </View>
         )}
 
@@ -318,9 +322,10 @@ export default function AccountsScreen() {
               <AccountCard key={account.id} account={account} />
             ))}
 
-            <Pressable
+            <Button
               onPress={() => router.push("/add-account")}
-              className="mt-1 items-center rounded-2xl border border-dashed py-4 active:opacity-60"
+              variant="ghost"
+              className="mt-1 min-h-11 items-center justify-center rounded-2xl border border-dashed py-4"
               style={{
                 opacity: 0.5,
                 borderColor: colors.textSecondary,
@@ -332,7 +337,7 @@ export default function AccountsScreen() {
               >
                 + Add another account
               </Text>
-            </Pressable>
+            </Button>
 
             <Text
               className="mt-5 text-center text-[12px] leading-[1.5] text-balance"

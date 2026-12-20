@@ -9,7 +9,7 @@
  *  of this license document, but changing it is not allowed.
  */
 
-import { Pressable, Text } from "react-native";
+import { Button } from "heroui-native/button";
 import { useColors } from "@/theme/ThemeContext";
 
 interface TextLinkProps {
@@ -21,17 +21,18 @@ interface TextLinkProps {
 export function TextLink({ label, onPress, className = "" }: TextLinkProps) {
   const colors = useColors();
   return (
-    <Pressable
+    <Button
       onPress={onPress}
       accessibilityRole="button"
+      variant="ghost"
       className={`items-center py-1 ${className}`}
     >
-      <Text
+      <Button.Label
         className="text-center text-[14.5px] underline"
         style={{ color: colors.textSecondary }}
       >
         {label}
-      </Text>
-    </Pressable>
+      </Button.Label>
+    </Button>
   );
 }

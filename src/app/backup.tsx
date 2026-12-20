@@ -10,15 +10,9 @@
  */
 
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, Alert, ScrollView, Text, View } from "react-native";
+import { Button } from "heroui-native/button";
+import { Input } from "heroui-native/input";
 import * as DocumentPicker from "expo-document-picker";
 import { router } from "expo-router";
 import { Lucide } from "@react-native-vector-icons/lucide";
@@ -44,9 +38,10 @@ function ActionButton({
 }) {
   const colors = useColors();
   return (
-    <Pressable
+    <Button
+      variant="ghost"
       onPress={onPress}
-      disabled={disabled || busy}
+      isDisabled={Boolean(disabled || busy)}
       accessibilityRole="button"
       accessibilityState={{ disabled: Boolean(disabled || busy) }}
       className="min-h-12 flex-row items-center justify-center rounded-[14px] px-4"
@@ -65,7 +60,7 @@ function ActionButton({
           {label}
         </Text>
       )}
-    </Pressable>
+    </Button>
   );
 }
 
@@ -87,7 +82,7 @@ function PassphraseField({
       >
         {label}
       </Text>
-      <TextInput
+      <Input
         value={value}
         onChangeText={onChangeText}
         secureTextEntry
@@ -244,7 +239,8 @@ export default function BackupScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View className="mb-[22px] flex-row items-center gap-3">
-          <Pressable
+          <Button
+            variant="ghost"
             onPress={() => router.back()}
             accessibilityRole="button"
             accessibilityLabel="Go back"
@@ -252,7 +248,7 @@ export default function BackupScreen() {
             className="min-h-11 min-w-11 items-center justify-center active:opacity-60"
           >
             <Lucide name="arrow-left" size={22} color={colors.textPrimary} />
-          </Pressable>
+          </Button>
           <Text
             className="font-fraunces-medium text-[22px]"
             style={{ color: colors.textPrimary }}
@@ -349,9 +345,10 @@ export default function BackupScreen() {
           >
             Restore a backup
           </Text>
-          <Pressable
+          <Button
+            variant="ghost"
             onPress={() => void handlePickRestore()}
-            disabled={busy !== null}
+            isDisabled={busy !== null}
             accessibilityRole="button"
             accessibilityLabel="Choose encrypted backup file"
             accessibilityState={{ disabled: busy !== null }}
@@ -375,7 +372,7 @@ export default function BackupScreen() {
                 </Text>
               </>
             )}
-          </Pressable>
+          </Button>
           <PassphraseField
             label="Backup passphrase"
             value={restorePassphrase}

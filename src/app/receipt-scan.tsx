@@ -22,12 +22,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Pressable,
   StyleSheet,
   Text,
   useWindowDimensions,
   View,
 } from "react-native";
+import { Button } from "heroui-native/button";
 import { router } from "expo-router";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { BlurView } from "expo-blur";
@@ -180,9 +180,10 @@ export default function ReceiptScanScreen() {
         >
           Sloth needs camera access to scan receipts.
         </Text>
-        <Pressable
+        <Button
           onPress={requestPermission}
-          className="rounded-2xl px-5 py-3 active:opacity-80"
+          variant="ghost"
+          className="min-h-11 rounded-2xl px-5 py-3 active:opacity-80"
           style={{ backgroundColor: c.brassButton }}
         >
           <Text
@@ -191,7 +192,7 @@ export default function ReceiptScanScreen() {
           >
             Grant Permission
           </Text>
-        </Pressable>
+        </Button>
       </View>
     );
   }
@@ -233,13 +234,16 @@ export default function ReceiptScanScreen() {
 
       {/* ── Top bar ── */}
       <View className="pt-safe" style={styles.topBar}>
-        <Pressable
+        <Button
           onPress={() => router.back()}
           hitSlop={20}
-          className="active:opacity-0"
+          variant="ghost"
+          isIconOnly
+          accessibilityLabel="Close receipt scanner"
+          className="min-h-11 min-w-11 items-center justify-center p-0 active:opacity-0"
         >
           <Lucide name="x" size={24} color={c.textPrimary} />
-        </Pressable>
+        </Button>
         <Text
           className="text-xs font-mono tracking-[0.06em]"
           style={{ color: c.textPrimary }}
@@ -339,29 +343,36 @@ export default function ReceiptScanScreen() {
               {error}
             </Text>
           </View>
-          <Pressable onPress={handleRetake} className="mt-3 active:opacity-60">
+          <Button
+            onPress={handleRetake}
+            variant="ghost"
+            className="mt-3 min-h-11 active:opacity-60"
+          >
             <Text
               className="text-center text-xs font-manrope-semibold"
               style={{ color: c.brassText }}
             >
               Try again
             </Text>
-          </Pressable>
+          </Button>
         </View>
       )}
 
       {/* ── Shutter button (only when idle) ── */}
       {!result && !error && !isProcessing && (
         <View style={styles.shutterRow}>
-          <Pressable
+          <Button
             onPress={handleShutter}
-            className="active:opacity-80"
+            variant="ghost"
+            isIconOnly
+            accessibilityLabel="Take receipt photo"
+            className="items-center justify-center p-0 active:opacity-80"
             style={[styles.shutterRing, { borderColor: colors.parchment }]}
           >
             <View
               style={[styles.shutterInner, { backgroundColor: colors.brass }]}
             />
-          </Pressable>
+          </Button>
         </View>
       )}
     </View>

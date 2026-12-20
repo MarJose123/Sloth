@@ -9,9 +9,11 @@
  *  of this license document, but changing it is not allowed.
  */
 
-import { useCallback, useState } from "react";
-import { Text, View, Pressable } from "react-native";
+import { useCallback, useRef, useState, type ComponentRef } from "react";
+import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { BottomSheet, type BottomSheetRef } from "heroui-native/bottom-sheet";
+import { Button } from "heroui-native/button";
 import { listAllCategories } from "@/lib/db/repositories/categories";
 import type { AccountType, Category } from "@/types";
 import { useColors } from "@/theme/ThemeContext";
@@ -24,6 +26,9 @@ import { SkeletonList } from "@/components/ui/Skeleton";
 
 export default function SelectCategorySheet() {
   const colors = useColors();
+  const { height } = useWindowDimensions();
+  const sheetRef = useRef<BottomSheetRef>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const { accountType } = useLocalSearchParams<{ accountType?: string }>();
   const [categories, setCategories] = useState<Category[] | null>(null);
 
@@ -49,7 +54,7 @@ export default function SelectCategorySheet() {
 
   const handleSelect = useCallback((categoryId: string) => {
     onCategorySelected.emit(categoryId);
-    router.back();
+    void sheetRef.current?.dismiss();
   }, []);
 
   const handleDismiss = useCallback(() => {
@@ -63,78 +68,83 @@ export default function SelectCategorySheet() {
   );
 
   return (
-    <View
-      className="flex-1 justify-end"
-      style={{ backgroundColor: "rgba(8,9,13,0.6)" }}
+    <BottomSheet
+      ref={sheetRef}
+      initialDetentIndex={0}
+      detents={[0.65, 0.9]}
+      maxContentHeight={height * 0.9}
+      backgroundColor={colors.surfaceCard}
+      dimColor={colors.ink}
+      dimOpacity={0.6}
+      scrollableRef={scrollRef}
+      onDidDismiss={handleDismiss}
     >
-      <Pressable
-        onPress={handleDismiss}
-        className="flex-1"
-        accessibilityLabel="Close"
-        accessibilityRole="button"
-      />
-      <View
-        className="rounded-t-[22px] border-t px-5 pb-8 pt-2"
-        style={{
-          backgroundColor: colors.surfaceCard,
-          borderTopColor: colors.hairline,
-        }}
-      >
-        <View className="mb-5 items-center">
-          <View
-            className="h-1 w-9 rounded-full"
-            style={{ backgroundColor: colors.hairline }}
-          />
-        </View>
-        <Text
-          className="mb-6 text-center font-fraunces-medium text-lg"
-          style={{ color: colors.textPrimary }}
-        >
-          Select Category
-        </Text>
-        {loading && (
-          <View className="py-2">
-            <SkeletonList rows={4} rowHeight={58} />
+      <BottomSheet.Content className="px-5 pb-8 pt-2">
+        <BottomSheet.Header className="mb-5 items-stretch">
+          <View className="items-center">
+            <View
+              className="h-1 w-9 rounded-full"
+              style={{ backgroundColor: colors.hairline }}
+            />
           </View>
-        )}
-        {pickerCategories.map((cat) => (
-          <Pressable
-            key={cat.id}
-            onPress={() => handleSelect(cat.id)}
-            className="mb-2.5 flex-row items-center gap-4 rounded-2xl border px-4 py-3.5 active:opacity-70"
-            style={{
-              borderColor: colors.hairline,
-              backgroundColor: colors.surfaceElevated,
-            }}
+          <BottomSheet.Title
+            className="mt-4 self-stretch text-left font-fraunces-medium text-lg"
+            style={{ color: colors.textPrimary }}
           >
-            <View className="h-11 w-11 items-center justify-center rounded-full border">
-              <Text className="text-lg">{cat.icon}</Text>
-            </View>
-            <View className="flex-1">
-              <Text
-                className="font-manrope-bold text-[13px]"
-                style={{ color: colors.textPrimary }}
+            Select Category
+          </BottomSheet.Title>
+        </BottomSheet.Header>
+        <BottomSheet.Body>
+          <ScrollView
+            ref={scrollRef}
+            style={{ maxHeight: height * 0.64 }}
+            showsVerticalScrollIndicator={false}
+          >
+            {loading && (
+              <View className="py-2">
+                <SkeletonList rows={4} rowHeight={58} />
+              </View>
+            )}
+            {pickerCategories.map((cat) => (
+              <Button
+                key={cat.id}
+                onPress={() => handleSelect(cat.id)}
+                className="mb-2.5 flex-row items-center gap-4 rounded-2xl border px-4 py-3.5"
+                style={{
+                  borderColor: colors.hairline,
+                  backgroundColor: colors.surfaceElevated,
+                }}
               >
-                {cat.name}
-              </Text>
+                <View className="h-11 w-11 items-center justify-center rounded-full border">
+                  <Text className="text-lg">{cat.icon}</Text>
+                </View>
+                <View className="flex-1">
+                  <Text
+                    className="font-manrope-bold text-[13px]"
+                    style={{ color: colors.textPrimary }}
+                  >
+                    {cat.name}
+                  </Text>
+                  <Text
+                    className="text-[11.5px] leading-4 uppercase"
+                    style={{ color: colors.textSecondary }}
+                  >
+                    {cat.kind}
+                  </Text>
+                </View>
+              </Button>
+            ))}
+            {!loading && pickerCategories.length === 0 && (
               <Text
-                className="text-[11.5px] leading-4 uppercase"
+                className="py-8 text-center text-sm font-manrope"
                 style={{ color: colors.textSecondary }}
               >
-                {cat.kind}
+                {allowedCategoryEmptyHint(accountType as AccountType)}
               </Text>
-            </View>
-          </Pressable>
-        ))}
-        {!loading && pickerCategories.length === 0 && (
-          <Text
-            className="text-center text-sm font-manrope py-8"
-            style={{ color: colors.textSecondary }}
-          >
-            {allowedCategoryEmptyHint(accountType as AccountType)}
-          </Text>
-        )}
-      </View>
-    </View>
+            )}
+          </ScrollView>
+        </BottomSheet.Body>
+      </BottomSheet.Content>
+    </BottomSheet>
   );
 }

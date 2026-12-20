@@ -13,13 +13,13 @@ import { useCallback, useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
+import { Button } from "heroui-native/button";
+import { Input } from "heroui-native/input";
 import { router, useLocalSearchParams } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
@@ -231,7 +231,8 @@ export default function CategoryEditorScreen() {
           <Animated.View entering={FadeInDown.duration(450)}>
             {/* ── Header ── */}
             <View className="mb-6 flex-row items-center justify-between">
-              <Pressable
+              <Button
+                variant="ghost"
                 onPress={() => router.back()}
                 className="active:opacity-60"
               >
@@ -241,16 +242,17 @@ export default function CategoryEditorScreen() {
                 >
                   Cancel
                 </Text>
-              </Pressable>
+              </Button>
               <Text
                 className="font-fraunces-medium text-[20px]"
                 style={{ color: colors.textPrimary }}
               >
                 {isEditing ? "Edit category" : "New category"}
               </Text>
-              <Pressable
-                onPress={handleSave}
-                disabled={isSaving}
+              <Button
+                variant="ghost"
+                onPress={() => void handleSave()}
+                isDisabled={isSaving}
                 className="active:opacity-60"
               >
                 <Text
@@ -262,7 +264,7 @@ export default function CategoryEditorScreen() {
                 >
                   Save
                 </Text>
-              </Pressable>
+              </Button>
             </View>
           </Animated.View>
 
@@ -286,7 +288,7 @@ export default function CategoryEditorScreen() {
                 control={control}
                 name="name"
                 render={({ field: { onChange, onBlur, value } }) => (
-                  <TextInput
+                  <Input
                     value={value}
                     onChangeText={onChange}
                     onBlur={onBlur}
@@ -325,7 +327,8 @@ export default function CategoryEditorScreen() {
             {ICONS.map((icon) => {
               const active = selectedIcon === icon;
               return (
-                <Pressable
+                <Button
+                  variant="ghost"
                   key={icon}
                   onPress={() =>
                     setValue("icon", icon, { shouldValidate: true })
@@ -341,7 +344,7 @@ export default function CategoryEditorScreen() {
                   }}
                 >
                   <Text style={{ fontSize: 20 }}>{icon}</Text>
-                </Pressable>
+                </Button>
               );
             })}
           </View>
@@ -358,7 +361,8 @@ export default function CategoryEditorScreen() {
               (kindOpt) => {
                 const active = kind === kindOpt;
                 return (
-                  <Pressable
+                  <Button
+                    variant="ghost"
                     key={kindOpt}
                     onPress={() =>
                       setValue("kind", kindOpt, { shouldValidate: true })
@@ -395,16 +399,17 @@ export default function CategoryEditorScreen() {
                     >
                       {kindOpt === "loan-payment" ? "loan payment" : kindOpt}
                     </Text>
-                  </Pressable>
+                  </Button>
                 );
               },
             )}
           </View>
 
           {/* ── Save button ── */}
-          <Pressable
-            onPress={handleSave}
-            disabled={isSaving}
+          <Button
+            variant="ghost"
+            onPress={() => void handleSave()}
+            isDisabled={isSaving}
             className="rounded-2xl  py-4 active:opacity-80"
             style={{
               opacity: isSaving ? 0.6 : 1,
@@ -423,7 +428,7 @@ export default function CategoryEditorScreen() {
                   ? "Update category"
                   : "Create category"}
             </Text>
-          </Pressable>
+          </Button>
         </ScrollView>
       </KeyboardAvoidingView>
     </View>

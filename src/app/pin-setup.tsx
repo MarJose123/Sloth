@@ -10,7 +10,8 @@
  */
 
 import { useState, useCallback } from "react";
-import { Text, View, Pressable } from "react-native";
+import { Text, View } from "react-native";
+import { Button } from "heroui-native/button";
 import { router } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { PinDots } from "@/components/ui/PinDots";
@@ -76,13 +77,16 @@ export default function BackupPinSetupScreen() {
       <Animated.View entering={FadeInDown.duration(450)} className="flex-1">
         {/* ── header with back arrow ── */}
         <View className="mb-[22px] mt-2 flex-row items-center gap-3">
-          <Pressable
+          <Button
             onPress={() => router.back()}
             hitSlop={8}
-            className="active:opacity-60"
+            variant="ghost"
+            isIconOnly
+            accessibilityLabel="Back"
+            className="min-h-11 min-w-11 items-center justify-center p-0 active:opacity-60"
           >
             <Lucide name="arrow-left" size={22} color={colors.textPrimary} />
-          </Pressable>
+          </Button>
           <Text
             className="font-fraunces-medium text-[22px]"
             style={{ color: colors.textPrimary }}

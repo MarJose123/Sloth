@@ -10,14 +10,9 @@
  */
 
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { Button } from "heroui-native/button";
+import { Input } from "heroui-native/input";
 import { router } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { Lucide } from "@react-native-vector-icons/lucide";
@@ -39,7 +34,8 @@ function AccountOption({
 }) {
   const colors = useColors();
   return (
-    <Pressable
+    <Button
+      variant="ghost"
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ selected }}
@@ -56,7 +52,7 @@ function AccountOption({
       >
         {account?.name ?? "All accounts"}
       </Text>
-    </Pressable>
+    </Button>
   );
 }
 
@@ -116,7 +112,8 @@ export default function ExportScreen() {
       >
         <Animated.View entering={FadeInDown.duration(450)}>
           <View className="mb-[22px] flex-row items-center gap-3">
-            <Pressable
+            <Button
+              variant="ghost"
               onPress={() => router.back()}
               accessibilityRole="button"
               accessibilityLabel="Go back"
@@ -124,7 +121,7 @@ export default function ExportScreen() {
               className="active:opacity-60"
             >
               <Lucide name="arrow-left" size={22} color={colors.textPrimary} />
-            </Pressable>
+            </Button>
             <Text
               className="font-fraunces-medium text-[22px]"
               style={{ color: colors.textPrimary }}
@@ -176,7 +173,7 @@ export default function ExportScreen() {
         </Text>
         <View className="gap-3">
           <FormField label="From (inclusive)">
-            <TextInput
+            <Input
               value={startDate}
               onChangeText={setStartDate}
               accessibilityLabel="Start date, inclusive"
@@ -191,7 +188,7 @@ export default function ExportScreen() {
             />
           </FormField>
           <FormField label="To (inclusive)">
-            <TextInput
+            <Input
               value={endDate}
               onChangeText={setEndDate}
               accessibilityLabel="End date, inclusive"
@@ -217,9 +214,10 @@ export default function ExportScreen() {
           </Text>
         ) : null}
 
-        <Pressable
+        <Button
+          variant="ghost"
           onPress={handleExport}
-          disabled={isExporting}
+          isDisabled={isExporting}
           accessibilityRole="button"
           accessibilityLabel="Create and share CSV export"
           className="mt-6 min-h-12 items-center justify-center rounded-[14px] p-4 active:opacity-80"
@@ -235,7 +233,7 @@ export default function ExportScreen() {
               Export CSV
             </Text>
           )}
-        </Pressable>
+        </Button>
         <Text
           className="mt-3 text-center text-[11px] leading-4"
           style={{ color: colors.textSecondary }}

@@ -13,12 +13,12 @@ import { useCallback, useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   Text,
-  TextInput,
   View,
 } from "react-native";
+import { Button } from "heroui-native/button";
+import { Input } from "heroui-native/input";
 import { router, useLocalSearchParams } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useForm, Controller, useWatch } from "react-hook-form";
@@ -89,7 +89,8 @@ function MethodPill({
 }) {
   const colors = useColors();
   return (
-    <Pressable
+    <Button
+      variant="ghost"
       onPress={onPress}
       className={`rounded-full px-4 py-2 ${active && "border"}`}
       style={{
@@ -107,7 +108,7 @@ function MethodPill({
       >
         {label}
       </Text>
-    </Pressable>
+    </Button>
   );
 }
 
@@ -122,7 +123,8 @@ function PickerRow({
 }) {
   const colors = useColors();
   return (
-    <Pressable
+    <Button
+      variant="ghost"
       onPress={onPress}
       className="rounded-2xl border  px-4 py-3.5 active:opacity-70"
       style={{
@@ -139,7 +141,7 @@ function PickerRow({
       <Text className="text-[13.5px] " style={{ color: colors.textPrimary }}>
         {value || "Select\u2026"}
       </Text>
-    </Pressable>
+    </Button>
   );
 }
 
@@ -334,7 +336,8 @@ export default function AddTransactionScreen() {
           <Animated.View entering={FadeInDown.duration(450)}>
             {/* ── Header ── */}
             <View className="mb-6 flex-row items-center justify-between">
-              <Pressable
+              <Button
+                variant="ghost"
                 onPress={() => router.back()}
                 className="active:opacity-60"
               >
@@ -344,7 +347,7 @@ export default function AddTransactionScreen() {
                 >
                   Cancel
                 </Text>
-              </Pressable>
+              </Button>
               <Text
                 className="font-fraunces-medium text-[18px] "
                 style={{ color: colors.textPrimary }}
@@ -355,9 +358,10 @@ export default function AddTransactionScreen() {
                     ? "New income"
                     : "New expense"}
               </Text>
-              <Pressable
-                onPress={handleSave}
-                disabled={isSaving}
+              <Button
+                variant="ghost"
+                onPress={() => void handleSave()}
+                isDisabled={isSaving}
                 className="active:opacity-60"
               >
                 <Text
@@ -369,7 +373,7 @@ export default function AddTransactionScreen() {
                 >
                   Save
                 </Text>
-              </Pressable>
+              </Button>
             </View>
           </Animated.View>
 
@@ -379,7 +383,7 @@ export default function AddTransactionScreen() {
               control={control}
               name="amount"
               render={({ field: { onChange, onBlur, value } }) => (
-                <TextInput
+                <Input
                   value={value}
                   onChangeText={(text) => onChange(formatAmountInput(text))}
                   onBlur={() => {
@@ -530,7 +534,7 @@ export default function AddTransactionScreen() {
                 control={control}
                 name="merchant"
                 render={({ field: { onChange, onBlur, value } }) => (
-                  <TextInput
+                  <Input
                     value={value}
                     onChangeText={onChange}
                     onBlur={onBlur}
@@ -550,7 +554,7 @@ export default function AddTransactionScreen() {
                 control={control}
                 name="note"
                 render={({ field: { onChange, onBlur, value } }) => (
-                  <TextInput
+                  <Input
                     value={value}
                     onChangeText={onChange}
                     onBlur={onBlur}
@@ -569,7 +573,7 @@ export default function AddTransactionScreen() {
                 control={control}
                 name="date"
                 render={({ field: { onChange, onBlur, value } }) => (
-                  <TextInput
+                  <Input
                     value={value}
                     onChangeText={onChange}
                     onBlur={onBlur}

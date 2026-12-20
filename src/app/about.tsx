@@ -11,12 +11,12 @@
 
 import {
   Linking,
-  Pressable,
   ScrollView,
   Text,
   View,
   ActivityIndicator,
 } from "react-native";
+import { Button } from "heroui-native/button";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import type { ReactNode } from "react";
@@ -117,13 +117,15 @@ function AboutRow({
 
   if (onPress) {
     return (
-      <Pressable
+      <Button
         onPress={onPress}
-        className="active:opacity-70"
-        disabled={isLoading}
+        variant="ghost"
+        accessibilityLabel={title}
+        isDisabled={isLoading}
+        className="h-auto self-stretch active:opacity-70"
       >
         {content}
-      </Pressable>
+      </Button>
     );
   }
 
@@ -179,13 +181,16 @@ export default function AboutScreen() {
         <Animated.View entering={FadeInDown.duration(450)}>
           {/* ── Header ── */}
           <View className="mb-7 flex-row items-center gap-3">
-            <Pressable
+            <Button
               onPress={() => router.back()}
               hitSlop={20}
-              className="active:opacity-60"
+              variant="ghost"
+              isIconOnly
+              accessibilityLabel="Back"
+              className="min-h-11 min-w-11 items-center justify-center p-0 active:opacity-60"
             >
               <ArrowLeftIcon size={28} color={colors.textSecondary} />
-            </Pressable>
+            </Button>
             <Text
               className="font-fraunces-medium text-[20px]"
               style={{

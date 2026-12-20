@@ -11,13 +11,13 @@
 
 import { useCallback } from "react";
 import {
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { Button } from "heroui-native/button";
 import { router } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useCategoriesData } from "@/hooks/useCategoriesData";
@@ -41,9 +41,11 @@ function CategoryRow({
   const { amountsHidden } = useAmountsVisibility();
 
   return (
-    <Pressable
+    <Button
       onPress={onPress}
-      className="flex-row items-center gap-3 border-b py-[13px] active:opacity-70"
+      variant="ghost"
+      accessibilityLabel={`Edit ${category.name} category`}
+      className="h-auto self-stretch flex-row items-center gap-3 border-b py-[13px]"
       style={{
         borderBottomColor: colors.hairline,
       }}
@@ -85,7 +87,7 @@ function CategoryRow({
           {category.transactionCount === 1 ? "transaction" : "transactions"}
         </Text>
       </View>
-    </Pressable>
+    </Button>
   );
 }
 
@@ -133,9 +135,10 @@ export default function CategoriesScreen() {
             >
               Categories
             </Text>
-            <Pressable
+            <Button
               onPress={() => router.push("/add-category")}
-              className="active:opacity-60"
+              variant="ghost"
+              className="min-h-11 justify-center"
             >
               <Text
                 className="font-manrope-bold text-[14.5px] "
@@ -143,7 +146,7 @@ export default function CategoriesScreen() {
               >
                 + Add
               </Text>
-            </Pressable>
+            </Button>
           </View>
 
           <Text
@@ -195,9 +198,10 @@ export default function CategoriesScreen() {
               Create expense, income, and loan payment types to organize your
               transactions.
             </Text>
-            <Pressable
+            <Button
               onPress={() => router.push("/add-category")}
-              className="rounded-2xl  px-6 py-3.5 active:opacity-80"
+              variant="ghost"
+              className="rounded-2xl px-6 py-3.5"
               style={{
                 backgroundColor: colors.brassButton,
               }}
@@ -210,7 +214,7 @@ export default function CategoriesScreen() {
               >
                 Create category
               </Text>
-            </Pressable>
+            </Button>
           </View>
         )}
 
@@ -231,9 +235,10 @@ export default function CategoriesScreen() {
 
         {/* ── Add-more dashed row ── */}
         {!isLoading && categories.length > 0 && (
-          <Pressable
+          <Button
             onPress={() => router.push("/add-category")}
-            className="mt-3.5 items-center rounded-2xl border border-dashed py-4 active:opacity-60"
+            variant="ghost"
+            className="mt-3.5 items-center rounded-2xl border border-dashed py-4"
             style={{
               opacity: 0.5,
               borderColor: colors.textSecondary,
@@ -247,7 +252,7 @@ export default function CategoriesScreen() {
             >
               + Create a new expense type
             </Text>
-          </Pressable>
+          </Button>
         )}
       </ScrollView>
     </View>

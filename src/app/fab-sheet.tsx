@@ -88,42 +88,42 @@ export default function FabSheetScreen() {
 
       {/* Bottom sheet */}
       <View
-        className="rounded-t-[22px] border-t px-5 pb-4 pt-2"
+        className="rounded-t-[22px] border-t px-5 pb-8 pt-2"
         style={{
           backgroundColor: colors.surfaceCard,
           borderTopColor: colors.hairline,
-          maxHeight: height * 0.2,
+          maxHeight: height * 0.68,
         }}
       >
         {/* Drag handle */}
-        <View className="mb-4 items-center">
-          <View
-            className="h-1 w-9 rounded-full "
-            style={{
-              backgroundColor: colors.hairline,
-            }}
-          />
+        <View className="mb-5">
+          <View className="items-center">
+            <View
+              className="h-1 w-9 rounded-full"
+              style={{ backgroundColor: colors.hairline }}
+            />
+          </View>
+          <Text
+            className="mt-4 self-stretch text-left font-fraunces-medium text-lg"
+            style={{ color: colors.textPrimary }}
+          >
+            Add to Sloth
+          </Text>
         </View>
 
-        {/* Title */}
-        <Text
-          className="mb-4 text-center font-fraunces-medium text-lg "
-          style={{
-            color: colors.textPrimary,
-          }}
-        >
-          Add to Sloth
-        </Text>
-
         {/* Action rows */}
-        <ScrollView style={{ flexShrink: 1 }}>
+        <ScrollView
+          style={{ flexShrink: 1 }}
+          showsVerticalScrollIndicator={false}
+        >
           {ACTIONS.map((action) => (
             <Pressable
               key={action.label}
               onPress={() => handleAction(action.route)}
-              className="mb-2.5 flex-col items-center gap-2 rounded-2xl border px-4 py-3 active:opacity-70"
+              className="mb-2.5 flex-row items-center gap-4 rounded-2xl border px-4 py-3.5 active:opacity-70"
               accessibilityRole="button"
               accessibilityLabel={action.label}
+              accessibilityHint={action.description}
               style={{
                 borderColor: colors.hairline,
                 backgroundColor: colors.surfaceElevated,
@@ -131,7 +131,7 @@ export default function FabSheetScreen() {
             >
               {/* Icon tile */}
               <View
-                className="h-11 w-11 items-center justify-center rounded-xl border"
+                className="h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border"
                 style={{
                   borderColor: Color(colors.brass).alpha(0.3).toString(),
                   backgroundColor: colors.surfaceElevated,
@@ -141,9 +141,9 @@ export default function FabSheetScreen() {
               </View>
 
               {/* Label + description */}
-              <View className="items-center gap-0.5">
+              <View className="flex-1 gap-0.5">
                 <Text
-                  className="text-center font-manrope-bold text-[13px] "
+                  className="font-manrope-bold text-[13px]"
                   style={{
                     color: colors.textPrimary,
                   }}
@@ -151,7 +151,7 @@ export default function FabSheetScreen() {
                   {action.label}
                 </Text>
                 <Text
-                  className="text-center text-[11.5px] leading-4"
+                  className="text-[11.5px] leading-4"
                   style={{ color: colors.textSecondary }}
                 >
                   {action.description}

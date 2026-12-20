@@ -11,7 +11,8 @@
 
 import { useEffect, useState } from "react";
 import { Redirect } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { Button } from "heroui-native/button";
 import { SplashScreen as CustomSplash } from "@/screens/SplashScreen";
 import { storage } from "@/lib/storage";
 import { getDb } from "@/lib/db/client";
@@ -87,13 +88,14 @@ export default function Index() {
         >
           {boot.message}
         </Text>
-        <Pressable
-          accessibilityRole="button"
+        <Button
           onPress={() => {
             setBoot({ status: "checking" });
             setRetryToken((token) => token + 1);
           }}
-          className="rounded-2xl px-6 py-3 active:opacity-70"
+          variant="ghost"
+          accessibilityLabel="Try again"
+          className="min-h-11 rounded-2xl px-6 py-3 active:opacity-70"
           style={{ backgroundColor: colors.brassButton }}
         >
           <Text
@@ -102,7 +104,7 @@ export default function Index() {
           >
             {"Try again"}
           </Text>
-        </Pressable>
+        </Button>
       </View>
     );
   }

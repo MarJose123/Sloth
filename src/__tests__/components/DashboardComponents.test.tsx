@@ -22,12 +22,6 @@ import { CategoryRingCard } from "@/components/dashboard/CategoryRingCard";
 import { WeeklyActivityCard } from "@/components/dashboard/WeeklyActivityCard";
 import { HIDDEN_AMOUNT } from "@/lib/format";
 
-// Mock nativewind
-jest.mock("nativewind", () => ({
-  VariableContextProvider: ({ children }: { children: React.ReactNode }) =>
-    children,
-}));
-
 // Mock ThemeContext
 jest.mock("@/theme/ThemeContext", () => {
   const colors = jest.requireActual("@/theme/colors").darkColors;

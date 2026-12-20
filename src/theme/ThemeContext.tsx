@@ -18,18 +18,13 @@ import {
   type ReactNode,
 } from "react";
 import { Appearance } from "react-native";
+import { Uniwind } from "uniwind";
+import { resolveScheme, uniwindThemeFor } from "@/theme/themeUtils";
 import type { ColorPalette, ThemePreference, ThemeContextValue } from "@/types";
 import { darkColors, lightColors } from "@/theme/colors";
 import { storage } from "@/lib/storage";
 
 // ─── resolve helpers ──────────────────────────────────────────────────────────
-
-function resolveScheme(
-  preference: ThemePreference,
-  systemScheme: "light" | "dark",
-): "light" | "dark" {
-  return preference === "auto" ? systemScheme : preference;
-}
 
 function paletteFor(resolved: "light" | "dark"): ColorPalette {
   return resolved === "light" ? lightColors : darkColors;
@@ -54,14 +49,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       if (cancelled) return;
       setPreferenceState(stored);
 
-      // "auto" must not inherit a scheme forced by a previous session
-      // (AppCompatDelegate.setDefaultNightMode persists across app restarts
-      // on Android). Reset to follow-the-system first, then read the real
-      // system scheme; the change listener below re-reports it if this read
-      // is momentarily stale.
-      if (stored === "auto") {
-        Appearance.setColorScheme("unspecified");
-      }
       const scheme = Appearance.getColorScheme();
       setSystemScheme(scheme === "dark" ? "dark" : "light");
       setLoaded(true);
@@ -87,21 +74,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     await storage.setThemePreference(newPreference);
   }, []);
 
-  // Sync the native appearance so that:
-  //  - An explicit "light"/"dark" preference is forced at the native layer,
-  //    updating the CSS @media (prefers-color-scheme) query in global.css and
-  //    the system chrome to the chosen theme.
-  //  - "auto" clears the override ("unspecified" = follow the system) instead
-  //    of pinning the app to the resolved scheme. Pinning was the bug: once
-  //    forced via AppCompatDelegate, Android stops emitting appearanceChanged
-  //    when the device theme changes, so "auto" froze on the scheme captured
-  //    at mount time and never followed the device.
-  //  - Only runs after the stored preference is loaded to avoid a flash.
+  // Keep HeroUI and Uniwind in sync with the app preference, including system mode.
   useEffect(() => {
     if (!loaded) return;
-    Appearance.setColorScheme(
-      preference === "auto" ? "unspecified" : preference,
-    );
+    Uniwind.setTheme(uniwindThemeFor(preference));
   }, [preference, loaded]);
 
   // ── render ──────────────────────────────────────────────────────────────────

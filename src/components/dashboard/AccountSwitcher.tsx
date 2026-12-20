@@ -9,7 +9,8 @@
  *  of this license document, but changing it is not allowed.
  */
 
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, ScrollView, Text, View } from "react-native";
+import { Button } from "heroui-native/button";
 import { documentDirectory } from "expo-file-system/legacy";
 import type { AccountWithBalance } from "@/types";
 import { useColors } from "@/theme/ThemeContext";
@@ -75,8 +76,11 @@ function AccountChip({
   const logoSrc = resolveLogoSrc(logoKey ?? null);
 
   return (
-    <Pressable
+    <Button
       onPress={onPress}
+      variant="ghost"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: active }}
       className="flex-row items-center gap-1.5 rounded-full border px-3.5 py-2"
       style={{
         borderColor: active
@@ -115,6 +119,6 @@ function AccountChip({
       >
         {label}
       </Text>
-    </Pressable>
+    </Button>
   );
 }

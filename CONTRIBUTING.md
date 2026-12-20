@@ -17,7 +17,7 @@ We don't require a CLA (Contributor License Agreement) or copyright assignment. 
 1. **No network calls, ever.** This is non-negotiable and the core product decision. Sloth does not talk to any server, does not sync, does not phone home for analytics, crash reports, or anything else. If your PR adds a `fetch`, `axios`, socket connection, or any remote endpoint (including "just for telemetry"), it will be rejected regardless of how useful it is.
 2. **On-device processing only.** Receipt OCR, categorization, and any future ML/heuristic features must run locally on the device. Don't introduce cloud vision APIs, cloud LLM calls, or any SDK that phones home.
 3. **Encryption stays intact.** Don't touch the SQLCipher/op-sqlite encryption-at-rest setup without discussion in an issue first. Don't add a code path that writes unencrypted financial data to disk, logs, or crash reporters.
-4. **Match the existing stack.** React Native + Expo, op-sqlite (SQLCipher), NativeWind, lottie-react-native. If you want to introduce a new dependency, open an issue first — every added dependency is a bigger attack surface and audit burden for a privacy-focused app.
+4. **Match the existing stack.** React Native + Expo, op-sqlite (SQLCipher), HeroUI Native, Uniwind with Tailwind CSS, TrueSheet for native bottom sheets, and lottie-react-native. If you want to introduce a new dependency, open an issue first — every added dependency is a bigger attack surface and audit burden for a privacy-focused app.
 5. **Android-first.** The app currently targets Android; iOS is a future goal. Don't add iOS-only assumptions (notch-based safe areas, iOS-specific auth flows) without gating them appropriately.
 
 ## Before you open a PR

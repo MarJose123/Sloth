@@ -16,10 +16,10 @@
  * viewport so the user can review the detected fields before confirming.
  */
 
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
+import { Button } from "heroui-native/button";
 import { Lucide } from "@react-native-vector-icons/lucide";
 import { useColors } from "@/theme/ThemeContext";
-import { colors } from "@/theme/colors";
 import { formatPhilippineCurrency, formatReceiptDate } from "@/lib/ocr";
 import type { OcrResult } from "@/types";
 
@@ -42,9 +42,16 @@ export function ReceiptScanResult({
     <View className="flex-1 pt-safe" style={{ backgroundColor: c.surfaceBg }}>
       {/* ── Header ── */}
       <View className="flex-row items-center justify-between px-5 pb-3 pt-4">
-        <Pressable onPress={onClose} hitSlop={20} className="active:opacity-60">
+        <Button
+          onPress={onClose}
+          hitSlop={20}
+          variant="ghost"
+          isIconOnly
+          accessibilityLabel="Close scan results"
+          className="min-h-11 min-w-11 items-center justify-center p-0 active:opacity-60"
+        >
           <Lucide name="x" size={24} color={c.textSecondary} />
-        </Pressable>
+        </Button>
         <Text
           className="font-fraunces-medium text-[18px]"
           style={{ color: c.textPrimary }}
@@ -62,11 +69,8 @@ export function ReceiptScanResult({
       >
         {/* ── Detected tag ── */}
         <View className="mb-3 flex-row items-center gap-1.5">
-          <Lucide name="circle-dot" size={12} color={colors.sage} />
-          <Text
-            className="font-mono text-[11px]"
-            style={{ color: colors.sage }}
-          >
+          <Lucide name="circle-dot" size={12} color={c.sage} />
+          <Text className="font-mono text-[11px]" style={{ color: c.sage }}>
             Detected on-device
           </Text>
         </View>
@@ -149,9 +153,10 @@ export function ReceiptScanResult({
         </View>
 
         {/* ── Use these details ── */}
-        <Pressable
+        <Button
           onPress={onConfirm}
-          className="mt-5 rounded-2xl py-3.5 active:opacity-80"
+          variant="ghost"
+          className="mt-5 min-h-11 rounded-2xl py-3.5 active:opacity-80"
           style={{ backgroundColor: c.brassButton }}
         >
           <View className="flex-row items-center justify-center gap-1.5">
@@ -163,12 +168,13 @@ export function ReceiptScanResult({
             </Text>
             <Lucide name="arrow-right" size={16} color={c.buttonLabel} />
           </View>
-        </Pressable>
+        </Button>
 
         {/* ── Retake ── */}
-        <Pressable
+        <Button
           onPress={onRetake}
-          className="mt-3 active:opacity-60"
+          variant="ghost"
+          className="mt-3 min-h-11 active:opacity-60"
           style={{ alignItems: "center" }}
         >
           <Text
@@ -177,7 +183,7 @@ export function ReceiptScanResult({
           >
             Retake photo
           </Text>
-        </Pressable>
+        </Button>
       </ScrollView>
     </View>
   );

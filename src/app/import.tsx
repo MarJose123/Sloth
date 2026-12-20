@@ -10,7 +10,8 @@
  */
 
 import { useState, useEffect } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
+import { Button } from "heroui-native/button";
 import { router } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import * as DocumentPicker from "expo-document-picker";
@@ -244,9 +245,10 @@ export default function ImportScreen() {
         <Animated.View entering={FadeInDown.duration(450)}>
           {/* ── Header ── */}
           <View className="mb-6 flex-row items-center justify-between">
-            <Pressable
+            <Button
               onPress={() => router.back()}
-              className="active:opacity-60"
+              variant="ghost"
+              className="min-h-11 justify-center active:opacity-60"
             >
               <Text
                 className="text-[14.5px]"
@@ -254,17 +256,18 @@ export default function ImportScreen() {
               >
                 {"Cancel"}
               </Text>
-            </Pressable>
+            </Button>
             <Text
               className="font-fraunces-medium text-[22px]"
               style={{ color: colors.textPrimary }}
             >
               {"Import"}
             </Text>
-            <Pressable
+            <Button
               onPress={handleImport}
-              disabled={!canImport}
-              className="active:opacity-60"
+              isDisabled={!canImport}
+              variant="ghost"
+              className="min-h-11 justify-center active:opacity-60"
             >
               <Text
                 className="font-manrope-bold text-[14.5px]"
@@ -275,13 +278,19 @@ export default function ImportScreen() {
               >
                 {isImporting ? "Working…" : "Import"}
               </Text>
-            </Pressable>
+            </Button>
           </View>
         </Animated.View>
 
         {/* ── File drop zone ── */}
-        <Pressable
+        <Button
           onPress={handlePickFile}
+          variant="ghost"
+          accessibilityLabel={
+            parsedFile
+              ? `Choose another file, current file ${parsedFile.name}`
+              : "Choose a CSV or OFX file"
+          }
           className="mb-5 rounded-2xl border border-dashed px-4 py-5 active:opacity-70"
           style={{
             borderColor: colors.hairline,
@@ -314,7 +323,7 @@ export default function ImportScreen() {
               {"Tap to choose a CSV or OFX file"}
             </Text>
           )}
-        </Pressable>
+        </Button>
 
         {parsedFile && (
           <>
@@ -325,7 +334,7 @@ export default function ImportScreen() {
             >
               {"Import into"}
             </Text>
-            <Pressable
+            <Button
               onPress={() => {
                 if (accountsState.status === "ready") {
                   if (accountsState.accounts.length === 0) {
@@ -337,7 +346,9 @@ export default function ImportScreen() {
                   router.push("/select-account");
                 }
               }}
-              className="mb-5 flex-row items-center justify-between rounded-2xl border px-4 py-3.5 active:opacity-70"
+              variant="ghost"
+              accessibilityLabel={`Import into ${selectedAccountName}`}
+              className="mb-5 min-h-11 flex-row items-center justify-between rounded-2xl border px-4 py-3.5 active:opacity-70"
               style={{
                 borderColor: colors.hairline,
                 backgroundColor: colors.surfaceCard,
@@ -350,7 +361,7 @@ export default function ImportScreen() {
                 {selectedAccountName}
               </Text>
               <ChevronRightIcon size={18} color={colors.textSecondary} />
-            </Pressable>
+            </Button>
 
             {/* ── Column mapping ── */}
             {parsedFile.type === "csv" && (
@@ -386,7 +397,7 @@ export default function ImportScreen() {
                         {'"'}
                       </Text>
                       <ArrowRightIcon size={14} color={colors.brass} />
-                      <Pressable
+                      <Button
                         onPress={() => {
                           const options: ImportField[] = [
                             "Date",
@@ -407,7 +418,9 @@ export default function ImportScreen() {
                             duration: 1500,
                           });
                         }}
-                        className="flex-1"
+                        variant="ghost"
+                        accessibilityLabel={`Map ${col} column`}
+                        className="min-h-11 flex-1 justify-center"
                       >
                         <Text
                           className="text-right text-[13.5px] font-manrope-semibold"
@@ -415,7 +428,7 @@ export default function ImportScreen() {
                         >
                           {columnMapping[col] ?? "—"}
                         </Text>
-                      </Pressable>
+                      </Button>
                     </View>
                   ))}
                 </View>

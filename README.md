@@ -29,7 +29,8 @@ Click the image below to watch the demo on YouTube.
 
 - [React Native](https://reactnative.dev/) + [Expo](https://expo.dev/)
 - [op-sqlite](https://github.com/OP-Engineering/op-sqlite) with SQLCipher for encrypted local storage
-- [NativeWind](https://www.nativewind.dev/) for styling
+- [HeroUI Native](https://heroui.com/native) ^1.1.2 and [Uniwind](https://uniwind.dev/) ^1.14.1 with Tailwind CSS ^4.3.2 for styling
+- [TrueSheet](https://github.com/lodev09/react-native-true-sheet) ^4.2.3 for HeroUI Native bottom sheets
 - [lottie-react-native](https://github.com/lottie-react-native/lottie-react-native) for onboarding and key-screen animations
 - [pnpm](https://pnpm.io/) 12.30.1 as the package manager
 

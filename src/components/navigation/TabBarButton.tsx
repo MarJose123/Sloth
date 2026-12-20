@@ -9,27 +9,39 @@
  *  of this license document, but changing it is not allowed.
  */
 
-import { Pressable, View, type PressableProps } from "react-native";
+import { View } from "react-native";
+import { Button } from "heroui-native/button";
 import { useColors } from "@/theme/ThemeContext";
 import type { TabIconProps } from "@/types";
 
-interface TabBarButtonProps extends PressableProps {
+interface TabBarButtonProps {
   Icon: React.ComponentType<TabIconProps>;
+  accessibilityLabel?: string;
   isFocused?: boolean;
+  onPress: () => void;
 }
 
-export function TabBarButton({ Icon, isFocused, ...props }: TabBarButtonProps) {
+export function TabBarButton({
+  Icon,
+  accessibilityLabel = "Tab",
+  isFocused,
+  onPress,
+}: TabBarButtonProps) {
   const colors = useColors();
   const color = isFocused ? colors.brass : colors.textSecondary;
 
   return (
-    <Pressable
-      {...props}
-      className="flex-1 items-center justify-center active:opacity-70"
+    <Button
+      onPress={onPress}
+      variant="ghost"
+      accessibilityRole="tab"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ selected: isFocused }}
+      className="min-h-11 flex-1 items-center justify-center active:opacity-70"
     >
       <View className="items-center justify-center w-8 h-8">
         <Icon size={24} color={color} />
       </View>
-    </Pressable>
+    </Button>
   );
 }
